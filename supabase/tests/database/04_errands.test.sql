@@ -20,12 +20,14 @@ $$;
 
 -- ── 종류(퀵버튼) · 직접 접근 차단 ──
 select pg_temp.anon();
-select is((select count(*) from public.list_errand_categories())::int, 3, '비로그인도 심부름 종류 3개를 본다');
-select results_eq($$ select code, default_fee from public.list_errand_categories() $$,
-                  $$ values ('trash'::text, 5000), ('pickup', 6000), ('heavy', 15000) $$, '퀵버튼 기본 금액 5,000 / 6,000 / 15,000원');
+select is(jsonb_array_length(public.list_errand_catalog()), 5, '비로그인도 대분류 5개를 본다');
+select results_eq($$ select i ->> 'code', (i ->> 'default_fee')::int
+                       from jsonb_array_elements(public.list_errand_catalog()) c, jsonb_array_elements(c -> 'items') i
+                      where (i ->> 'is_featured')::boolean order by 2 $$,
+                  $$ values ('trash_out'::text, 5000), ('conv_pickup', 6000), ('heavy_carry', 15000) $$, '자주 찾는 심부름 5,000 / 6,000 / 15,000원');
 select throws_ok($$ select * from public.errands $$, '42501', null, '비로그인: errands 직접 조회 불가');
 select throws_ok($$ select public.errands_nearby() $$, '42501', null, '비로그인: 주변 목록 RPC 불가');
-select throws_ok($$ select public.create_errand('trash', '분리수거 부탁해요', 5000, 'asap', p_prohibited_ack => true) $$,
+select throws_ok($$ select public.create_errand('trash_out', 5000, 'asap', '{"bags":"1~2봉투"}', '분리수거 부탁해요', p_prohibited_ack => true) $$,
                  '42501', null, '비로그인: 등록 RPC 불가');
 
 select pg_temp.login('00000000-0000-4000-a000-000000000004');
@@ -37,26 +39,26 @@ select throws_ok($$ select public.errand_purge_private(array[gen_random_uuid()])
 
 -- ── 등록 검증 (의뢰인 …03) ──
 select pg_temp.login('00000000-0000-4000-a000-000000000003');
-select throws_like($$ select public.create_errand('trash', '분리수거 부탁해요', 5000, 'asap') $$,
+select throws_like($$ select public.create_errand('trash_out', 5000, 'asap', '{"bags":"1~2봉투"}', '분리수거 부탁해요') $$,
                    '%PROHIBITED_ACK_REQUIRED%', '금지 품목 확인 동의가 없으면 거부');
-select throws_like($$ select public.create_errand('trash', '분리수거 부탁해요', 4000, 'asap', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('trash_out', 4000, 'asap', '{"bags":"1~2봉투"}', '분리수거 부탁해요', p_prohibited_ack => true) $$,
                    '%INVALID_FEE%', '최소 심부름비 미만 거부');
-select throws_like($$ select public.create_errand('trash', '분리수거 부탁해요', 5500, 'asap', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('trash_out', 5500, 'asap', '{"bags":"1~2봉투"}', '분리수거 부탁해요', p_prohibited_ack => true) $$,
                    '%INVALID_FEE%', '1,000원 단위가 아니면 거부');
-select throws_like($$ select public.create_errand('trash', '분리수거 부탁해요', 400000, 'asap', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('trash_out', 400000, 'asap', '{"bags":"1~2봉투"}', '분리수거 부탁해요', p_prohibited_ack => true) $$,
                    '%INVALID_FEE%', '최대 심부름비 초과 거부');
-select throws_like($$ select public.create_errand('trash', '분리수거 부탁해요', 5000, 'asap', p_payment_method => 'safe', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('trash_out', 5000, 'asap', '{"bags":"1~2봉투"}', '분리수거 부탁해요', p_payment_method => 'safe', p_prohibited_ack => true) $$,
                    '%SAFE_PAYMENT_NOT_AVAILABLE%', '안전결제 선택은 아직 거부');
-select throws_like($$ select public.create_errand('trash', '분리수거 부탁해요', 5000, 'scheduled', now() - interval '1 hour', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('trash_out', 5000, 'scheduled', '{"bags":"1~2봉투"}', '분리수거 부탁해요', p_desired_at => now() - interval '1 hour', p_prohibited_ack => true) $$,
                    '%INVALID_DESIRED_TIME%', '지난 시각 지정 거부');
-select throws_like($$ select public.create_errand('nope', '분리수거 부탁해요', 5000, 'asap', p_prohibited_ack => true) $$,
-                   '%INVALID_CATEGORY%', '없는 종류 거부');
-select throws_like($$ select public.create_errand('trash', '짧음', 5000, 'asap', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('nope', 5000, 'asap', p_prohibited_ack => true) $$,
+                   '%INVALID_ITEM%', '없는 항목 거부');
+select throws_like($$ select public.create_errand('custom', 5000, 'asap', p_custom_title => '화분 분갈이 도움', p_description => '짧음', p_prohibited_ack => true) $$,
                    '%INVALID_DESCRIPTION%', '설명 5자 미만 거부');
 
 select lives_ok($$
   select set_config('t.e1', public.create_errand(
-    'trash', '문 앞 재활용 봉투 2개 버려 주세요', 5000, 'asap',
+    'trash_out', 5000, 'asap', '{"bags":"1~2봉투"}', '문 앞 재활용 봉투 2개 버려 주세요',
     p_landmark => '구월 롯데마트 근처', p_address_detail => '101동 1203호', p_entrance_code => '#1234*',
     p_private_note => '봉투는 문 손잡이에 걸어 둘게요', p_prohibited_ack => true)::text, true)
 $$, '심부름 등록 성공');
@@ -97,10 +99,10 @@ select ok(pg_temp.item(public.errands_nearby(5000), current_setting('t.e1')) is 
 -- ── 도배 방지(동시 모집 3개) · 내 목록 ──
 select pg_temp.login('00000000-0000-4000-a000-000000000003');
 select lives_ok($$
-  select set_config('t.e2', public.create_errand('pickup', '약국에서 감기약 받아다 주세요', 6000, 'today', p_prohibited_ack => true)::text, true),
-         set_config('t.e3', public.create_errand('heavy', '생수 2묶음 5층까지 옮겨 주세요', 15000, 'scheduled', now() + interval '2 hours', p_prohibited_ack => true)::text, true)
+  select set_config('t.e2', public.create_errand('shop_pickup', 6000, 'today', '{"store":"구월약국","paid":"이미 결제함"}', '감기약 받아다 주세요', p_prohibited_ack => true)::text, true),
+         set_config('t.e3', public.create_errand('heavy_carry', 15000, 'scheduled', '{"weight":"10~20kg","count":"1~3개","stairs":"계단 4층 이상"}', '생수 2묶음 5층까지', p_desired_at => now() + interval '2 hours', p_prohibited_ack => true)::text, true)
 $$, '두 건 더 등록');
-select throws_like($$ select public.create_errand('trash', '음식물 쓰레기 버려 주세요', 5000, 'asap', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('trash_out', 5000, 'asap', '{"bags":"1~2봉투"}', '음식물 쓰레기 버려 주세요', p_prohibited_ack => true) $$,
                    '%RATE_LIMITED_OPEN%', '동시 모집 한도 초과 거부');
 select is(jsonb_array_length(public.my_errands()), 3, '내 목록에 3건');
 
@@ -132,10 +134,10 @@ reset role;
 update public.profiles set phone = null where id = '00000000-0000-4000-a000-000000000004';
 update public.profiles set phone = '821000000001' where id = '00000000-0000-4000-a000-000000000001';
 select pg_temp.login('00000000-0000-4000-a000-000000000004');
-select throws_like($$ select public.create_errand('trash', '분리수거 부탁해요', 5000, 'asap', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('trash_out', 5000, 'asap', '{"bags":"1~2봉투"}', '분리수거 부탁해요', p_prohibited_ack => true) $$,
                    '%PHONE_REQUIRED%', '휴대폰 번호가 없으면 등록 불가');
 select pg_temp.login('00000000-0000-4000-a000-000000000001');
-select throws_like($$ select public.create_errand('trash', '분리수거 부탁해요', 5000, 'asap', p_prohibited_ack => true) $$,
+select throws_like($$ select public.create_errand('trash_out', 5000, 'asap', '{"bags":"1~2봉투"}', '분리수거 부탁해요', p_prohibited_ack => true) $$,
                    '%NO_LOCATION%', '내 동네가 없으면 등록 불가');
 select throws_like($$ select public.errands_nearby() $$, '%NO_LOCATION%', '내 동네가 없으면 목록 불가');
 

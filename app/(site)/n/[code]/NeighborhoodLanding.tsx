@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '@/components/site/AuthProvider';
 import { getSupabase } from '@/lib/supabase/client';
-import { getNeighborSummary, listErrandCategories, formatFee, type ErrandCategory, type NeighborSummary } from '@/lib/api/errands';
+import { getNeighborSummary, listErrandCatalog, formatFee, type ErrandCategory, type NeighborSummary } from '@/lib/api/errands';
 import { withObjectParticle } from '@/lib/api/regions';
 import { ROUTES } from '@/lib/config';
 import { ErrandIcon } from '@/components/errands/ErrandIcon';
@@ -21,7 +21,7 @@ export function NeighborhoodLanding({ code }: { code: string }) {
     getNeighborSummary(client, code)
       .then(setSummary)
       .catch(() => setMissing(true));
-    listErrandCategories(client)
+    listErrandCatalog(client)
       .then(setCategories)
       .catch(() => setCategories([]));
   }, [code]);
@@ -66,14 +66,17 @@ export function NeighborhoodLanding({ code }: { code: string }) {
       {categories.length > 0 && (
         <section className="er-card">
           <h2 className="er-card-title">이런 심부름을 부탁할 수 있어요</h2>
-          <div className="er-quick" style={{ marginTop: 12 }}>
+          <div className="er-pick-list">
             {categories.map((c) => (
-              <a key={c.code} href={`${ROUTES.errandNew}?category=${c.code}`} onClick={(e) => goIfLoggedIn(e, `${ROUTES.errandNew}?category=${c.code}`)}>
+              <a key={c.code} className="er-pick" href={`${ROUTES.errandNew}?group=${c.code}`} onClick={(e) => goIfLoggedIn(e, `${ROUTES.errandNew}?group=${c.code}`)} style={{ textDecoration: 'none' }}>
                 <span className="er-quick-icon">
                   <ErrandIcon name={c.icon} />
                 </span>
-                <span className="er-quick-label">{c.label}</span>
-                <span className="er-quick-fee">{formatFee(c.defaultFee)}부터</span>
+                <span className="er-pick-body">
+                  <strong>{c.label}</strong>
+                  <span>{c.items.map((i) => i.shortLabel).join(' · ')}</span>
+                </span>
+                <span className="er-pick-fee">{formatFee(Math.min(...c.items.map((i) => i.defaultFee)))}~</span>
               </a>
             ))}
           </div>

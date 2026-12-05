@@ -11,9 +11,17 @@ export const MEDIATION_DISCLAIMER =
 export const PROHIBITED_ERRAND_ITEMS = [
   '현금·귀금속·고가 물품 전달',
   '주류·담배 대리 구매',
-  '집 안 등 실내 진입이 꼭 필요한 작업',
+  '의뢰인이 함께 있지 않은 집 안(실내) 작업',
   '사람·반려동물을 태우는 이동',
 ] as const;
+
+/** 집 안 작업(청소·정리·설거지·가구 이동·교체 보조 등) — 의뢰인 동석이 조건입니다(2026-12-05 결정). */
+export const INDOOR_PRESENCE_NOTICE =
+  '집 안에서 하는 심부름은 의뢰인이 처음부터 끝까지 함께 있을 때만 요청할 수 있어요. 귀중품은 미리 치워 두고, 문은 의뢰인이 직접 열어 주세요.';
+
+/** 물건을 사거나 비용이 드는 심부름(픽업·택배·부품 구매 등) */
+export const PURCHASE_SETTLEMENT_NOTICE =
+  '물건값·택배비는 심부름비와 별도예요. 헬퍼가 먼저 계산하면 영수증을 확인한 뒤 현장에서 따로 정산해 주세요.';
 
 /** 지역 데이터 출처 표기 (공공누리 제1유형 · CC BY 4.0 의무) */
 export const REGION_DATA_ATTRIBUTION =

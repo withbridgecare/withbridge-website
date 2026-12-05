@@ -72,6 +72,28 @@ export type Database = {
           },
         ];
       };
+      errand_blocked_keywords: {
+        Row: {
+          created_at: string;
+          is_active: boolean;
+          keyword: string;
+          reason: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          is_active?: boolean;
+          keyword: string;
+          reason: string;
+        };
+        Update: {
+          created_at?: string;
+          is_active?: boolean;
+          keyword?: string;
+          reason?: string;
+        };
+        Relationships: [];
+      };
       errand_categories: {
         Row: {
           code: string;
@@ -108,6 +130,66 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      errand_items: {
+        Row: {
+          category_code: string;
+          code: string;
+          condition_schema: NonNullable<Json>;
+          default_fee: number;
+          description: string;
+          indoor_mode: string;
+          involves_purchase: boolean;
+          is_active: boolean;
+          is_custom: boolean;
+          is_featured: boolean;
+          label: string;
+          short_label: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          category_code: string;
+          code: string;
+          condition_schema?: NonNullable<Json>;
+          default_fee: number;
+          description?: string;
+          indoor_mode?: string;
+          involves_purchase?: boolean;
+          is_active?: boolean;
+          is_custom?: boolean;
+          is_featured?: boolean;
+          label: string;
+          short_label: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          category_code?: string;
+          code?: string;
+          condition_schema?: NonNullable<Json>;
+          default_fee?: number;
+          description?: string;
+          indoor_mode?: string;
+          involves_purchase?: boolean;
+          is_active?: boolean;
+          is_custom?: boolean;
+          is_featured?: boolean;
+          label?: string;
+          short_label?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'errand_items_category_code_fkey';
+            columns: ['category_code'];
+            isOneToOne: false;
+            referencedRelation: 'errand_categories';
+            referencedColumns: ['code'];
+          },
+        ];
       };
       errand_private: {
         Row: {
@@ -151,14 +233,19 @@ export type Database = {
           cancel_reason: string | null;
           category_code: string;
           closed_at: string | null;
+          conditions: NonNullable<Json>;
           created_at: string;
+          custom_title: string | null;
           description: string;
           desired_at: string | null;
           desired_time_type: string;
           expires_at: string;
           fee: number;
           id: string;
+          indoor_presence_ack_at: string | null;
+          item_code: string;
           landmark: string | null;
+          needs_indoor: boolean;
           payment_method: string;
           prohibited_ack_at: string;
           region_code: string;
@@ -173,14 +260,19 @@ export type Database = {
           cancel_reason?: string | null;
           category_code: string;
           closed_at?: string | null;
+          conditions?: NonNullable<Json>;
           created_at?: string;
+          custom_title?: string | null;
           description: string;
           desired_at?: string | null;
           desired_time_type: string;
           expires_at: string;
           fee: number;
           id?: string;
+          indoor_presence_ack_at?: string | null;
+          item_code: string;
           landmark?: string | null;
+          needs_indoor?: boolean;
           payment_method?: string;
           prohibited_ack_at: string;
           region_code: string;
@@ -194,14 +286,19 @@ export type Database = {
           cancel_reason?: string | null;
           category_code?: string;
           closed_at?: string | null;
+          conditions?: NonNullable<Json>;
           created_at?: string;
+          custom_title?: string | null;
           description?: string;
           desired_at?: string | null;
           desired_time_type?: string;
           expires_at?: string;
           fee?: number;
           id?: string;
+          indoor_presence_ack_at?: string | null;
+          item_code?: string;
           landmark?: string | null;
+          needs_indoor?: boolean;
           payment_method?: string;
           prohibited_ack_at?: string;
           region_code?: string;
@@ -216,6 +313,13 @@ export type Database = {
             columns: ['category_code'];
             isOneToOne: false;
             referencedRelation: 'errand_categories';
+            referencedColumns: ['code'];
+          },
+          {
+            foreignKeyName: 'errands_item_code_fkey';
+            columns: ['item_code'];
+            isOneToOne: false;
+            referencedRelation: 'errand_items';
             referencedColumns: ['code'];
           },
           {
@@ -492,13 +596,17 @@ export type Database = {
       create_errand: {
         Args: {
           p_address_detail?: string;
-          p_category_code: string;
-          p_description: string;
+          p_conditions?: Json;
+          p_custom_title?: string;
+          p_description?: string;
           p_desired_at?: string;
           p_desired_time_type: string;
           p_entrance_code?: string;
           p_fee: number;
+          p_indoor_presence_ack?: boolean;
+          p_item_code: string;
           p_landmark?: string;
+          p_needs_indoor?: boolean;
           p_payment_method?: string;
           p_private_note?: string;
           p_prohibited_ack?: boolean;
@@ -507,6 +615,8 @@ export type Database = {
       };
       deactivate_own_account: { Args: Record<PropertyKey, never>; Returns: undefined };
       errand_approx_point: { Args: { p: unknown }; Returns: unknown };
+      errand_blocked_reason: { Args: { p_text: string }; Returns: string };
+      errand_conditions_display: { Args: { p_conditions: Json; p_schema: Json }; Returns: Json };
       errand_detail: { Args: { p_errand_id: string }; Returns: Json };
       errand_field_key: { Args: Record<PropertyKey, never>; Returns: string };
       errand_public_distance: { Args: { p_m: number }; Returns: number };
@@ -522,6 +632,7 @@ export type Database = {
         Returns: Json;
       };
       errand_purge_private: { Args: { p_errand_ids: string[] }; Returns: undefined };
+      errand_validate_conditions: { Args: { p_input: Json; p_schema: Json }; Returns: Json };
       errand_viewer_base: {
         Args: { p_uid: string };
         Returns: {
@@ -540,17 +651,7 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_phone_registered: { Args: { p_phone: string }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
-      list_errand_categories: {
-        Args: Record<PropertyKey, never>;
-        Returns: {
-          code: string;
-          default_fee: number;
-          description: string;
-          icon: string;
-          label: string;
-          short_label: string;
-        }[];
-      };
+      list_errand_catalog: { Args: Record<PropertyKey, never>; Returns: Json };
       log_admin_action: {
         Args: { p_action_type: string; p_detail?: Json; p_target_id?: string; p_target_type?: string };
         Returns: {

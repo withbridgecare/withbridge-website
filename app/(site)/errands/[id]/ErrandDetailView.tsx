@@ -6,7 +6,7 @@
  *  - 의뢰인 본인: [비공개 정보 보기]로 get_errand_private 를 불러 확인, 모집 중이면 취소.
  *  - 헬퍼 수락은 단계 3(헬퍼 등록·본인인증)에서 엽니다.
  */
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { getSupabase } from '@/lib/supabase/client';
 import {
   cancelErrand,
@@ -23,6 +23,7 @@ import {
   type ErrandPrivate,
 } from '@/lib/api/errands';
 import { ROUTES } from '@/lib/config';
+import { INDOOR_PRESENCE_NOTICE, PURCHASE_SETTLEMENT_NOTICE } from '@/lib/legal';
 import { ErrandIcon } from '@/components/errands/ErrandIcon';
 import { useSignedIn } from '@/components/errands/useSignedIn';
 import { MediationDisclaimer } from '@/components/site/MediationDisclaimer';
@@ -109,11 +110,15 @@ export function ErrandDetailView({ id }: { id: string }) {
           <span className="er-quick-icon" style={{ width: 34, height: 34 }}>
             <ErrandIcon name={detail.categoryIcon} size={18} />
           </span>
-          <span className="er-errand-cat">{detail.categoryLabel}</span>
+          <span className="er-errand-cat">
+            {detail.categoryLabel} › {detail.title}
+          </span>
           <span className={`er-status is-${detail.status}`}>{ERRAND_STATUS_LABEL[detail.status]}</span>
           {detail.isMine && <span className="er-status is-mine">내 글</span>}
         </div>
-        <p style={{ margin: 0, fontSize: 16.5, lineHeight: 1.7, whiteSpace: 'pre-wrap', wordBreak: 'keep-all' }}>{detail.description}</p>
+        {detail.description && (
+          <p style={{ margin: 0, fontSize: 16.5, lineHeight: 1.7, whiteSpace: 'pre-wrap', wordBreak: 'keep-all' }}>{detail.description}</p>
+        )}
         <p className="er-detail-fee">{formatFee(detail.fee)}</p>
         <p className="er-note">
           {detail.requesterNickname} · {formatTimeAgo(detail.createdAt)}
@@ -121,7 +126,13 @@ export function ErrandDetailView({ id }: { id: string }) {
       </section>
 
       <section className="er-card">
-        <dl className="er-dl">
+        <dl className="er-dl" id="erConditions">
+          {detail.conditions.map((c) => (
+            <Fragment key={c.label}>
+              <dt>{c.label}</dt>
+              <dd>{c.value}</dd>
+            </Fragment>
+          ))}
           <dt>동네</dt>
           <dd>
             {detail.regionName}
@@ -145,6 +156,23 @@ export function ErrandDetailView({ id }: { id: string }) {
           )}
         </dl>
       </section>
+
+      {(detail.needsIndoor || detail.involvesPurchase) && (
+        <section className="er-card">
+          {detail.needsIndoor && (
+            <div className="er-callout is-indoor" data-notice="indoor">
+              <strong>집 안 작업 · 의뢰인 동석</strong>
+              <p>{INDOOR_PRESENCE_NOTICE}</p>
+            </div>
+          )}
+          {detail.involvesPurchase && (
+            <div className="er-callout" data-notice="purchase" style={{ marginTop: detail.needsIndoor ? 10 : 0 }}>
+              <strong>물건값은 현장에서 따로 정산해요</strong>
+              <p>{PURCHASE_SETTLEMENT_NOTICE}</p>
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="er-card" aria-label="비공개 정보">
         <h2 className="er-card-title">

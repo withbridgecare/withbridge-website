@@ -11,7 +11,7 @@ import { getSupabase } from '@/lib/supabase/client';
 import {
   errandErrorMessage,
   getNeighborSummary,
-  listErrandCategories,
+  listErrandCatalog,
   listNearbyErrands,
   type ErrandCategory,
   type NearbyErrands as NearbyResult,
@@ -39,7 +39,7 @@ export function NearbyErrands() {
     const client = getSupabase();
     (async () => {
       try {
-        const [location, categories] = await Promise.all([getMyLocation(client), listErrandCategories(client)]);
+        const [location, categories] = await Promise.all([getMyLocation(client), listErrandCatalog(client)]);
         const summary = location?.regionCode ? await getNeighborSummary(client, location.regionCode).catch(() => null) : null;
         setBase({ location, categories, summary });
         if (location?.searchRadiusM) setRadius(location.searchRadiusM);
@@ -104,7 +104,7 @@ export function NearbyErrands() {
           </button>
         ))}
       </div>
-      <div className="er-chips" role="group" aria-label="종류" style={{ marginBottom: 16 }}>
+      <div className="er-chips" role="group" aria-label="대분류" style={{ marginBottom: 16 }}>
         <button type="button" className="er-chip" aria-pressed={category === null} onClick={() => setCategory(null)}>
           전체
         </button>

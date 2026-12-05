@@ -9,13 +9,39 @@
  */
 import type { WBSupabaseClient } from '@/lib/supabase/client';
 
-export type ErrandCategory = {
+/** 핵심 조건 입력 양식 한 칸 (errand_items.condition_schema) */
+export type ConditionField =
+  | { key: string; label: string; type: 'select'; options: string[]; required?: boolean }
+  | { key: string; label: string; type: 'text'; max?: number; placeholder?: string; required?: boolean }
+  | { key: string; label: string; type: 'number'; min?: number; max?: number; unit?: string; required?: boolean }
+  | { key: string; label: string; type: 'boolean'; required?: boolean };
+
+export type ConditionValues = Record<string, string | number | boolean>;
+
+export type IndoorMode = 'none' | 'required' | 'optional';
+
+/** 세부 항목 */
+export type ErrandItem = {
   code: string;
   label: string;
   shortLabel: string;
   description: string;
   defaultFee: number;
+  indoorMode: IndoorMode;
+  involvesPurchase: boolean;
+  isCustom: boolean;
+  isFeatured: boolean;
+  conditionSchema: ConditionField[];
+};
+
+/** 대분류 + 그 아래 세부 항목 */
+export type ErrandCategory = {
+  code: string;
+  label: string;
+  shortLabel: string;
+  description: string;
   icon: string;
+  items: ErrandItem[];
 };
 
 export type DesiredTimeType = 'asap' | 'today' | 'scheduled';
@@ -27,6 +53,14 @@ export type ErrandSummary = {
   categoryLabel: string;
   categoryShortLabel: string;
   categoryIcon: string;
+  itemCode: string;
+  itemLabel: string;
+  /** 직접 입력 제목, 아니면 세부 항목 이름 */
+  title: string;
+  /** 핵심 조건 '라벨: 값' (공개 정보) */
+  conditions: { label: string; value: string }[];
+  involvesPurchase: boolean;
+  needsIndoor: boolean;
   description: string;
   landmark: string | null;
   fee: number;
@@ -76,6 +110,14 @@ function toSummary(r: Row): ErrandSummary {
     categoryLabel: str(r.category_label),
     categoryShortLabel: str(r.category_short_label),
     categoryIcon: str(r.category_icon),
+    itemCode: str(r.item_code),
+    itemLabel: str(r.item_label),
+    title: str(r.title) || str(r.item_label),
+    conditions: Array.isArray(r.conditions)
+      ? (r.conditions as Row[]).map((c) => ({ label: str(c.label), value: str(c.value) }))
+      : [],
+    involvesPurchase: r.involves_purchase === true,
+    needsIndoor: r.needs_indoor === true,
     description: str(r.description),
     landmark: strOrNull(r.landmark),
     fee: Number(r.fee ?? 0),
@@ -96,27 +138,47 @@ function toSummary(r: Row): ErrandSummary {
   };
 }
 
-export async function listErrandCategories(client: WBSupabaseClient): Promise<ErrandCategory[]> {
-  const { data, error } = await client.rpc('list_errand_categories');
+/** 대분류와 세부 항목(조건 양식 포함) — 누구나 */
+export async function listErrandCatalog(client: WBSupabaseClient): Promise<ErrandCategory[]> {
+  const { data, error } = await client.rpc('list_errand_catalog');
   if (error) throw error;
-  return (data ?? []).map((r) => ({
-    code: r.code,
-    label: r.label,
-    shortLabel: r.short_label,
-    description: r.description,
-    defaultFee: r.default_fee,
-    icon: r.icon,
+  return (Array.isArray(data) ? (data as Row[]) : []).map((c) => ({
+    code: str(c.code),
+    label: str(c.label),
+    shortLabel: str(c.short_label),
+    description: str(c.description),
+    icon: str(c.icon),
+    items: (Array.isArray(c.items) ? (c.items as Row[]) : []).map((i) => ({
+      code: str(i.code),
+      label: str(i.label),
+      shortLabel: str(i.short_label),
+      description: str(i.description),
+      defaultFee: Number(i.default_fee ?? 0),
+      indoorMode: (i.indoor_mode as IndoorMode) ?? 'none',
+      involvesPurchase: i.involves_purchase === true,
+      isCustom: i.is_custom === true,
+      isFeatured: i.is_featured === true,
+      conditionSchema: Array.isArray(i.condition_schema) ? (i.condition_schema as ConditionField[]) : [],
+    })),
   }));
 }
 
 export type CreateErrandInput = {
-  categoryCode: string;
+  itemCode: string;
+  conditions: ConditionValues;
+  /** 기타 요청사항(직접 입력 항목은 필수 5자 이상) */
   description: string;
+  /** 직접 입력 항목의 제목 */
+  customTitle?: string | null;
   fee: number;
   desiredTimeType: DesiredTimeType;
   /** desiredTimeType 이 'scheduled' 일 때만 (ISO 문자열) */
   desiredAt?: string | null;
   landmark?: string | null;
+  /** 실내 여부를 고르는 항목(optional)에서 '집 안 작업'을 골랐는지 */
+  needsIndoor?: boolean;
+  /** 집 안 작업일 때 '의뢰인 동석' 확인 */
+  indoorPresenceAck?: boolean;
   addressDetail?: string | null;
   entranceCode?: string | null;
   privateNote?: string | null;
@@ -126,12 +188,16 @@ export type CreateErrandInput = {
 /** 심부름 등록 — 새 심부름 id */
 export async function createErrand(client: WBSupabaseClient, input: CreateErrandInput): Promise<string> {
   const { data, error } = await client.rpc('create_errand', {
-    p_category_code: input.categoryCode,
-    p_description: input.description,
+    p_item_code: input.itemCode,
     p_fee: input.fee,
     p_desired_time_type: input.desiredTimeType,
+    p_conditions: input.conditions,
+    p_description: input.description || undefined,
+    p_custom_title: input.customTitle || undefined,
     p_desired_at: input.desiredTimeType === 'scheduled' ? (input.desiredAt ?? undefined) : undefined,
     p_landmark: input.landmark || undefined,
+    p_needs_indoor: input.needsIndoor ?? false,
+    p_indoor_presence_ack: input.indoorPresenceAck ?? false,
     p_address_detail: input.addressDetail || undefined,
     p_entrance_code: input.entranceCode || undefined,
     p_private_note: input.privateNote || undefined,
@@ -291,8 +357,13 @@ export function errandErrorMessage(error: unknown): string {
   if (msg.includes('PROHIBITED_ACK_REQUIRED')) return '금지 품목 안내를 확인하고 체크해 주세요.';
   if (msg.includes('INVALID_FEE')) return after('INVALID_FEE') ?? '심부름비를 다시 확인해 주세요.';
   if (msg.includes('INVALID_DESIRED_TIME')) return after('INVALID_DESIRED_TIME') ?? '희망 시간을 다시 골라 주세요.';
-  if (msg.includes('INVALID_DESCRIPTION')) return '할 일을 5~500자로 적어 주세요.';
-  if (msg.includes('INVALID_CATEGORY')) return '심부름 종류를 다시 골라 주세요.';
+  if (msg.includes('INVALID_DESCRIPTION')) return after('INVALID_DESCRIPTION') ?? '요청사항을 다시 확인해 주세요.';
+  if (msg.includes('INVALID_ITEM')) return '심부름 항목을 다시 골라 주세요.';
+  if (msg.includes('INVALID_TITLE')) return '심부름 제목을 2~40자로 적어 주세요.';
+  if (msg.includes('INVALID_CONDITION')) return after('INVALID_CONDITION') ?? '조건을 다시 확인해 주세요.';
+  if (msg.includes('INDOOR_PRESENCE_REQUIRED')) return '집 안 작업은 의뢰인이 함께 있을 때만 요청할 수 있어요. 동석 확인에 체크해 주세요.';
+  if (msg.includes('BLOCKED_KEYWORD'))
+    return `요청할 수 없는 내용이 들어 있어요(${after('BLOCKED_KEYWORD') ?? '금지 품목'}). 금지 품목 안내를 확인하고 내용을 고쳐 주세요.`;
   if (msg.includes('INVALID_LANDMARK')) return '근처 장소는 40자까지 적을 수 있어요.';
   if (msg.includes('INVALID_PRIVATE_FIELD')) return '동·호수나 메모가 너무 길어요.';
   if (msg.includes('SAFE_PAYMENT_NOT_AVAILABLE')) return '지금은 만나서 직접 결제만 가능해요.';
