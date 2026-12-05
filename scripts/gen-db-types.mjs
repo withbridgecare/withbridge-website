@@ -14,4 +14,4 @@ const HEADER = `/**
 const out = 'lib/types/database.ts';
 const types = execFileSync('npx', ['supabase', 'gen', 'types', 'typescript', '--local'], { encoding: 'utf8' });
 writeFileSync(out, HEADER + types);
-execFileSync('npx', ['prettier', '--write', '--single-quote', '--print-width', '120', out], { stdio: 'inherit' });
+execFileSync('npx', ['--no-install', 'prettier', '--write', '--single-quote', '--print-width', '120', out], { stdio: 'inherit' });
