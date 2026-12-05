@@ -1,0 +1,328 @@
+/* =========================================================
+   동네 심부름 서비스 공통 스타일 (홈·동네 설정, 단계 2 이후 심부름 화면)
+   접두사 er- 로 기존 wb-/nt-/pe- 스타일과 섞이지 않게 합니다.
+========================================================= */
+:root {
+  --er-brand: #78866b;
+  --er-brand-strong: #5f6d53;
+  --er-brand-soft: #f1f6f0;
+  --er-brand-line: #e2ece0;
+  --er-cta: #8fa482;
+  --er-ink: #1a1d21;
+  --er-ink-sub: #555b63;
+  --er-ink-faint: #8b9098;
+  --er-line: #e8e9ec;
+  --er-bg: #fafaf8;
+  --er-danger: #c0392b;
+  --er-radius: 14px;
+}
+
+body {
+  margin: 0;
+  background: #ffffff;
+  color: var(--er-ink);
+  font-family: 'Pretendard Variable', Pretendard, 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.er-main *,
+.er-main *::before,
+.er-main *::after {
+  box-sizing: border-box;
+}
+.er-main [hidden] {
+  display: none !important;
+}
+
+.er-main {
+  padding: 40px 0 96px;
+  background: var(--er-bg);
+  min-height: 60vh;
+}
+.er-wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.er-title {
+  margin: 0 0 8px;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.35;
+  word-break: keep-all;
+}
+.er-sub {
+  margin: 0 0 28px;
+  font-size: 15.5px;
+  line-height: 1.7;
+  color: var(--er-ink-sub);
+  word-break: keep-all;
+}
+
+/* 카드 */
+.er-card {
+  background: #ffffff;
+  border: 1px solid var(--er-line);
+  border-radius: var(--er-radius);
+  padding: 22px 22px;
+  margin-bottom: 16px;
+}
+.er-card-title {
+  margin: 0 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.er-card-desc {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--er-ink-sub);
+  word-break: keep-all;
+}
+
+/* 버튼 */
+.er-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 20px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.er-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.er-btn-primary {
+  background: var(--er-brand);
+  color: #ffffff;
+}
+.er-btn-primary:hover:not(:disabled) {
+  background: var(--er-brand-strong);
+}
+.er-btn-ghost {
+  background: #ffffff;
+  color: var(--er-ink);
+  border-color: var(--er-line);
+}
+.er-btn-ghost:hover:not(:disabled) {
+  border-color: var(--er-brand);
+}
+.er-btn-block {
+  width: 100%;
+}
+.er-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* 입력 */
+.er-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.er-label {
+  font-size: 14px;
+  font-weight: 700;
+}
+.er-select,
+.er-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--er-line);
+  border-radius: 10px;
+  background: #ffffff;
+  font-size: 15px;
+  font-family: inherit;
+  color: var(--er-ink);
+}
+.er-select:focus,
+.er-input:focus {
+  outline: none;
+  border-color: var(--er-brand);
+  box-shadow: 0 0 0 3px var(--er-brand-soft);
+}
+.er-select:disabled {
+  background: #f5f6f7;
+  color: var(--er-ink-faint);
+}
+.er-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .er-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 칩(반경 선택 등) */
+.er-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.er-chip {
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--er-line);
+  background: #ffffff;
+  font-size: 14.5px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+}
+.er-chip[aria-pressed='true'] {
+  border-color: var(--er-brand);
+  background: var(--er-brand-soft);
+  color: var(--er-brand-strong);
+}
+
+/* 검색 결과 목록 */
+.er-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 1px solid var(--er-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+.er-list li + li {
+  border-top: 1px solid var(--er-line);
+}
+.er-list button {
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-size: 15px;
+  font-family: inherit;
+  cursor: pointer;
+}
+.er-list button:hover {
+  background: var(--er-brand-soft);
+}
+
+/* 안내/상태 */
+.er-note {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--er-ink-faint);
+  word-break: keep-all;
+}
+.er-banner {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+.er-banner.is-error {
+  background: #fdecea;
+  color: var(--er-danger);
+}
+.er-banner.is-success {
+  background: var(--er-brand-soft);
+  color: var(--er-brand-strong);
+}
+.er-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--er-ink-sub);
+  word-break: keep-all;
+}
+.er-check input {
+  margin-top: 4px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--er-brand);
+  flex: none;
+}
+
+/* 현재 동네 표시 */
+.er-region-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--er-brand-soft);
+  color: var(--er-brand-strong);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* 홈 히어로 */
+.er-hero {
+  padding: 56px 0 40px;
+  background: linear-gradient(180deg, var(--er-brand-soft) 0%, var(--er-bg) 100%);
+}
+.er-hero-eyebrow {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--er-brand-strong);
+}
+.er-hero-title {
+  margin: 0 0 12px;
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.3;
+  word-break: keep-all;
+}
+@media (max-width: 560px) {
+  .er-hero-title {
+    font-size: 27px;
+  }
+}
+.er-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.er-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--er-ink-sub);
+  word-break: keep-all;
+}
+.er-steps b {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--er-brand);
+  color: #ffffff;
+  font-size: 13px;
+}

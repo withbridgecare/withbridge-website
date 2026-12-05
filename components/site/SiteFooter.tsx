@@ -1,16 +1,18 @@
 /**
- * 사이트 공통 바닥글 (예전 js/site-footer.js 를 그대로 옮김).
- * 회사 정보가 바뀌면 이 파일만 고치면 됩니다 — 단, 아직 레거시 HTML 페이지가 남아 있는 동안에는
- * public/js/site-footer.js 도 같이 고쳐야 합니다.
- * (원칙 3에 따라 나중에 site_settings 테이블로 옮겨 관리자 화면에서 고치게 할 대상)
+ * 사이트 공통 바닥글. 회사 정보가 바뀌면 이 파일만 고치면 됩니다.
+ * (원칙 3에 따라 나중에 DB 로 옮겨 관리자 화면에서 고치게 할 대상)
+ * 하단에 통신판매중개자 면책 고지와 지역 데이터 출처를 표시합니다.
  */
 import { isValidElement } from 'react';
 import { ROUTES, SITE } from '@/lib/config';
+import { REGION_DATA_ATTRIBUTION } from '@/lib/legal';
+import { MediationDisclaimer } from './MediationDisclaimer';
 
 const COMPANY: [string, React.ReactNode][] = [
   ['상호명', '위드브릿지'],
   ['대표자', '강승수'],
   ['사업자등록번호', '530-20-02322'],
+  // ⚠ C2C 중개 서비스는 통신판매중개업 신고 대상입니다 — 신고 후 번호로 바꾸세요.
   ['통신판매업 신고번호', '신고 예정'],
 ];
 
@@ -92,7 +94,9 @@ export function SiteFooter() {
             <InfoRows title="연락처 & 고객센터" rows={CONTACT} />
           </div>
 
-          <div style={{ paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <div style={{ paddingTop: 32, borderTop: '1px solid rgba(255,255,255,0.1)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <MediationDisclaimer variant="dark" />
+            <p style={{ margin: 0, fontSize: 12, color: '#71717a' }}>{REGION_DATA_ATTRIBUTION}</p>
             <p style={{ margin: 0, fontSize: 14, color: '#e4e4e7' }}>© 2026 WithBridge. All rights reserved.</p>
           </div>
         </div>

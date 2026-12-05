@@ -2,13 +2,13 @@
 	"name": "withbridge-website",
 	"private": true,
 	"scripts": {
-		"dev": "npm run build:legacy && next dev -p 5500",
-		"build": "npm run build:legacy && next build",
+		"dev": "next dev -p 5500",
+		"build": "next build",
 		"start": "next start -p 5500",
 		"typecheck": "tsc --noEmit",
-		"build:legacy": "node scripts/build-env.mjs",
 		"lint": "eslint .",
-		"check:prices": "node scripts/check-prices.mjs"
+		"db:types": "node scripts/gen-db-types.mjs",
+		"db:test": "supabase test db"
 	},
 	"dependencies": {
 		"@portone/browser-sdk": "^0.1.13",
@@ -25,6 +25,7 @@
 		"eslint": "^9.39.5",
 		"eslint-config-next": "^16.4.6",
 		"postcss": "^8.5.33",
+		"supabase": "^3.5.0",
 		"tailwindcss": "3.4.17",
 		"typescript": "^5.9.3"
 	}

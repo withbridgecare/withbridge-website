@@ -44,8 +44,8 @@ export async function listPublishedNotices(client: WBSupabaseClient): Promise<No
   return (data ?? []).map((row) => ({
     id: row.id,
     pinned: !!row.pinned,
-    badge: row.badge ?? null,
-    category: row.category,
+    badge: (row.badge as NoticeBadge | null) ?? null,
+    category: row.category as NoticeCategory,
     title: row.title,
     date: formatDateOnly(row.created_at),
     paragraphs: String(row.body || '').split(/\n\s*\n/).filter(Boolean),

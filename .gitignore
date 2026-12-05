@@ -10,8 +10,11 @@ node_modules
 .next
 next-env.d.ts
 *.tsbuildinfo
-# 남아 있는 옛 HTML(about_old, test/)용 생성물 (npm run build:legacy)
-public/js/env.js
 
 # 전환 작업 중 비교용 임시 파일
 public/_compare
+
+# ── Supabase CLI ──
+# 로컬 CLI 가 연결 정보(project-ref 등)를 기록하는 폴더 — 커밋하면 다른 사람의 CLI 가 운영 프로젝트에 연결됩니다.
+supabase/.temp
+supabase/.branches

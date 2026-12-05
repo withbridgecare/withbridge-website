@@ -5,7 +5,7 @@
  * 예전에는 HTML 페이지마다 같은 마크업이 복사돼 있었고(js/mobile-nav.js, js/auth-header.js 가 동작 담당),
  * 이제 이 컴포넌트 하나만 고치면 Next.js 로 옮긴 모든 페이지에 반영됩니다.
  *
- * 띠배너 문구는 원칙 3(운영자가 바꾸는 내용은 DB로)에 따라 나중에 site_settings 테이블로 옮길 대상입니다.
+ * 띠배너 문구는 원칙 3(운영자가 바꾸는 내용은 DB로)에 따라 단계 7(동네 배너 관리)에서 DB 로 옮길 대상입니다.
  */
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
@@ -14,27 +14,17 @@ import { DesktopAuthMenu, DrawerAuthMenu } from './AuthMenu';
 import { ROUTES, SITE } from '@/lib/config';
 
 const BANNER_ITEMS: { text: string; href: string; external?: boolean }[] = [
-  { text: '첫 방문 고객 서비스 이용료 할인', href: '/#contact' },
-  { text: '사람과 사람을 잇는 따뜻한 연결, 위드브릿지', href: '/#contact' },
-  { text: '지금 문의하기로 간편하게 상담받기', href: SITE.kakaoChannelUrl, external: true },
+  { text: '우리 동네 이웃에게 작은 심부름을 부탁해 보세요', href: ROUTES.home },
+  { text: '인천 지역부터 먼저 열어요 — 내 동네를 설정해 주세요', href: ROUTES.location },
+  { text: '궁금한 점은 문의하기로 편하게 물어보세요', href: SITE.kakaoChannelUrl, external: true },
 ];
 
 const NAV_ITEMS = [
-  { label: '소개', href: ROUTES.story },
-  { label: '서비스', href: ROUTES.services },
-  { label: '이용 방법', href: ROUTES.howItWorks },
+  { label: '홈', href: ROUTES.home },
+  { label: '내 동네', href: ROUTES.location },
   { label: '공지사항', href: ROUTES.notice },
-  { label: '자주 묻는 질문(FAQ)', href: ROUTES.faq },
 ];
 
-function ArrowUpRight({ size }: { size: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M7 17 17 7" />
-      <path d="M7 7h10v10" />
-    </svg>
-  );
-}
 
 function TopBanner() {
   const [index, setIndex] = useState(0);
@@ -118,8 +108,7 @@ export function SiteHeader() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerHidden, setDrawerHidden] = useState(true); // 닫힘 애니메이션(0.3s)이 끝난 뒤에만 완전히 숨김
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const applyActive = pathname === ROUTES.apply;
-  const isManagerLanding = pathname === '/manager-landing';
+  const ctaActive = pathname === ROUTES.location;
 
   const openDrawer = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -146,7 +135,7 @@ export function SiteHeader() {
   }, [drawerOpen]);
 
   const navLinkClass = (href: string) => (active === href ? 'wb-nav-active' : undefined);
-  const ctaClass = (extra?: string) => [extra, applyActive ? 'wb-nav-active-cta' : null].filter(Boolean).join(' ') || undefined;
+  const ctaClass = (extra?: string) => [extra, ctaActive ? 'wb-nav-active-cta' : null].filter(Boolean).join(' ') || undefined;
 
   return (
     <div className="site-chrome">
@@ -203,51 +192,25 @@ export function SiteHeader() {
               <span aria-hidden="true" style={{ flex: 'none', display: 'inline-block', width: 1, height: 12, backgroundColor: '#E2E4E8' }} />
               <DesktopAuthMenu />
             </div>
-            {isManagerLanding ? (
-              // 매니저 모집 페이지: '예약하기' 대신 '지원하기 ↗'(지원서 새 탭)
-              <a
-                href="/manager-apply"
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{ flex: 'none', display: 'inline-flex', alignItems: 'center', gap: 6, padding: '10px 22px', backgroundColor: '#8FA482', color: '#ffffff', borderRadius: 9999, fontSize: 14.5, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 14px rgba(143, 164, 130, 0.35)', transition: 'background-color 0.2s, transform 0.2s' }}
-              >
-                지원하기
-                <ArrowUpRight size={14} />
-              </a>
-            ) : (
             <a
-                href={ROUTES.apply}
-                className={ctaClass()}
-                onClick={(e) => goIfLoggedIn(e, ROUTES.apply)}
-                style={{ flex: 'none', display: 'inline-block', padding: '10px 22px', backgroundColor: '#8FA482', color: '#ffffff', borderRadius: 9999, fontSize: 14.5, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 14px rgba(143, 164, 130, 0.35)', transition: 'background-color 0.2s, transform 0.2s' }}
-              >
-                예약하기
-              </a>
-            )}
+              href={ROUTES.location}
+              className={ctaClass()}
+              onClick={(e) => goIfLoggedIn(e, ROUTES.location)}
+              style={{ flex: 'none', display: 'inline-block', padding: '10px 22px', backgroundColor: '#8FA482', color: '#ffffff', borderRadius: 9999, fontSize: 14.5, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 14px rgba(143, 164, 130, 0.35)', transition: 'background-color 0.2s, transform 0.2s' }}
+            >
+              내 동네 설정
+            </a>
           </div>
 
-          {/* 모바일 전용 예약하기 버튼 */}
-          {isManagerLanding ? (
-            <a
-              href="/manager-apply"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="wb-mobile-cta"
-              style={{ justifySelf: 'end', gap: 5, padding: '8px 16px', backgroundColor: '#8FA482', color: '#ffffff', borderRadius: 9999, fontSize: 13.5, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
-            >
-              지원하기
-              <ArrowUpRight size={13} />
-            </a>
-          ) : (
+          {/* 모바일 전용 CTA */}
           <a
-              href={ROUTES.apply}
-              className={ctaClass('wb-mobile-cta')}
-              onClick={(e) => goIfLoggedIn(e, ROUTES.apply)}
-              style={{ justifySelf: 'end', padding: '8px 16px', backgroundColor: '#8FA482', color: '#ffffff', borderRadius: 9999, fontSize: 13.5, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
-            >
-              예약하기
-            </a>
-          )}
+            href={ROUTES.location}
+            className={ctaClass('wb-mobile-cta')}
+            onClick={(e) => goIfLoggedIn(e, ROUTES.location)}
+            style={{ justifySelf: 'end', padding: '8px 16px', backgroundColor: '#8FA482', color: '#ffffff', borderRadius: 9999, fontSize: 13.5, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
+          >
+            내 동네
+          </a>
         </div>
       </header>
 

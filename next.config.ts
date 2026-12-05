@@ -3,16 +3,30 @@ import type { NextConfig } from 'next';
 /**
  * 위드브릿지 Next.js 설정
  *
- * ── 옛 HTML 페이지 ─────────────────────────────────────────────────────
- * 모든 화면은 app/ 의 Next.js 페이지입니다. 일부러 남겨 둔 옛 HTML 2개만 public/ 에 있습니다:
- *   /about_old (예전 소개 페이지), /test/child-care-landing (아동 케어 실험 랜딩)
- * 이 둘은 public/js 의 옛 공용 스크립트(auth-header.js 등)와 public/js/env.js(빌드 시 생성)를 씁니다.
- *   /about_old       → public/about_old.html          ← rewrites.fallback
- *   /어떤페이지.html  → /어떤페이지 로 308 리다이렉트 (예전 링크·북마크 유지)  ← redirects
+ * ── 없어진 돌봄 서비스 주소 ─────────────────────────────────────────────
+ * 동네 심부름 서비스로 개편하면서 돌봄 전용 화면(/apply, /mypage …)을 없앴습니다. 예전 링크·북마크가
+ * 404 가 되지 않도록 RETIRED_CARE_ROUTES 를 임시(307) 리다이렉트로 보냅니다(원칙 6). 영구(308)가 아닌
+ * 이유: 단계 2에서 심부름 요청·내 심부름 화면이 생기면 목적지를 바꿀 예정이라, 브라우저가 옛 목적지를
+ * 캐시하지 않게 하려는 것입니다.
  *
  * ── 보안 헤더 ──────────────────────────────────────────────────────────────
  * 예전 vercel.json 의 headers 를 그대로 옮겼습니다. 로컬(next dev)에서도 똑같이 적용됩니다.
  */
+
+/** 없어진 돌봄 화면 → 새 목적지 */
+const RETIRED_CARE_ROUTES: Record<string, string> = {
+  '/apply': '/',
+  '/package': '/',
+  '/pricing': '/',
+  '/story': '/',
+  '/partner': '/',
+  '/manager-apply': '/',
+  '/manager-landing': '/',
+  '/mypage': '/profile-edit',
+  '/mypage-manager': '/profile-edit',
+  '/about_old': '/',
+  '/test/child-care-landing': '/',
+};
 
 /**
  * 콘텐츠 보안 정책(CSP) — 페이지가 불러올 수 있는 외부 주소 목록.
@@ -59,7 +73,7 @@ const securityHeaders = [
 ];
 
 // 검색엔진에 노출하지 않고 캐시하지 않는 개인/관리자 페이지
-const PRIVATE_PAGES = 'admin|admin-logs|super-admin|mypage|mypage-manager|profile-edit';
+const PRIVATE_PAGES = 'admin|admin-logs|super-admin|profile-edit|location';
 
 const nextConfig: NextConfig = {
   // Vercel 에는 SUPABASE_URL / SUPABASE_ANON_KEY 이름으로 이미 등록돼 있으므로,
@@ -101,21 +115,12 @@ const nextConfig: NextConfig = {
     return [
       // 예전 주소(/index.html, /apply.html …)를 확장자 없는 주소로 — 예전 vercel.json 의 cleanUrls 와 같은 동작
       { source: '/index.html', destination: '/', permanent: true },
+      ...Object.entries(RETIRED_CARE_ROUTES).flatMap(([from, to]) => [
+        { source: from, destination: to, permanent: false },
+        { source: from + '.html', destination: to, permanent: false },
+      ]),
       { source: '/:page([A-Za-z0-9_-]+)\\.html', destination: '/:page', permanent: true },
-      { source: '/test/:page([A-Za-z0-9_-]+)\\.html', destination: '/test/:page', permanent: true },
     ];
-  },
-
-  async rewrites() {
-    return {
-      beforeFiles: [],
-      afterFiles: [],
-      // Next.js 페이지(app/)와 public 파일에서 못 찾았을 때만 레거시 HTML 로 연결
-      fallback: [
-        { source: '/:page([A-Za-z0-9_-]+)', destination: '/:page.html' },
-        { source: '/test/:page([A-Za-z0-9_-]+)', destination: '/test/:page.html' },
-      ],
-    };
   },
 };
 

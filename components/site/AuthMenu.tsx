@@ -6,30 +6,12 @@
  *  - 로그인 상태(데스크톱): 프로필 사진 버튼 + 카드형 드롭다운
  *  - 로그인 상태(모바일 드로어): 같은 내용을 펼친 목록으로
  */
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from './AuthProvider';
-import { ChatIcon, DEFAULT_AVATAR, LogoutIcon, QuestionIcon, ShieldIcon, SwitchIcon, UserIcon } from './icons';
+import { ChatIcon, DEFAULT_AVATAR, LogoutIcon, QuestionIcon, ShieldIcon, UserIcon } from './icons';
 import { displayIdentity } from '@/lib/api/auth';
-import { getUserMode, isUserModeKey, setUserMode, type UserMode } from '@/lib/browser/storage';
 import { ROUTES, SITE } from '@/lib/config';
-
-/** 지금 보고 있는 화면의 역할: 마이페이지 두 곳은 주소로, 그 밖은 저장된 선택으로 */
-function subscribeUserMode(onChange: () => void) {
-  const onStorage = (e: StorageEvent) => {
-    if (isUserModeKey(e.key)) onChange(); // 다른 탭에서 모드를 바꾸면 이 탭 메뉴도 갱신
-  };
-  window.addEventListener('storage', onStorage);
-  return () => window.removeEventListener('storage', onStorage);
-}
-
-function useCurrentRole(): UserMode {
-  const pathname = usePathname();
-  const stored = useSyncExternalStore(subscribeUserMode, getUserMode, () => 'guardian' as UserMode);
-  if (/^\/mypage-manager$/.test(pathname)) return 'manager';
-  if (/^\/mypage$/.test(pathname)) return 'guardian';
-  return stored;
-}
 
 function Avatar({ src, style }: { src: string; style?: React.CSSProperties }) {
   return (
@@ -63,35 +45,13 @@ function LoggedOutLinks({ variant }: { variant: 'desktop' | 'drawer' }) {
 }
 
 function useMenuModel() {
-  const { user, isManager, isAdmin, logout } = useAuth();
-  const here = useCurrentRole();
+  const { user, isAdmin, logout } = useAuth();
   const pathname = usePathname();
-  const target: UserMode = here === 'manager' ? 'guardian' : 'manager';
-  const roleLabel = isManager === null ? '회원' : !isManager ? '보호자 계정' : here === 'manager' ? '케어 매니저' : '보호자 모드';
-  const mypageHref = isManager && here === 'manager' ? ROUTES.mypageManager : ROUTES.mypage;
-  const switchMode = () => {
-    setUserMode(target);
-    window.location.href = target === 'manager' ? ROUTES.mypageManager : ROUTES.mypage;
-  };
-  // 마이페이지에서 로그아웃하면 메인으로 (예전 <body data-logout-redirect="index.html">)
-  const onLogout = () => logout(/^\/mypage(-manager)?$/.test(pathname) ? { redirectTo: ROUTES.home } : undefined);
+  const roleLabel = isAdmin ? '관리자' : '동네 이웃';
+  // 개인 화면에서 로그아웃하면 메인으로
+  const onLogout = () => logout(pathname === ROUTES.profileEdit || pathname === ROUTES.location ? { redirectTo: ROUTES.home } : undefined);
   const identity = user ? displayIdentity(user) : { avatarUrl: '', name: '' };
-  return { user, isManager, isAdmin, target, roleLabel, mypageHref, switchMode, onLogout, identity };
-}
-
-function ModeSwitch({ target, onClick }: { target: UserMode; onClick: () => void }) {
-  return (
-    <div className="wb-mode-section">
-      <button type="button" className="wb-mode-item" role="menuitem" onClick={onClick}>
-        <span className="wb-mode-left">
-          <span className="wb-mode-icon" aria-hidden="true">
-            <SwitchIcon />
-          </span>
-          <span>{target === 'manager' ? '케어 매니저 모드로 전환' : '보호자 모드로 전환'}</span>
-        </span>
-      </button>
-    </div>
-  );
+  return { user, isAdmin, roleLabel, onLogout, identity };
 }
 
 /** 데스크톱 헤더: 아바타 버튼 + 드롭다운 */
@@ -147,20 +107,19 @@ export function DesktopAuthMenu() {
                     <p className="wb-dd-role">{m.roleLabel}</p>
                   </div>
                 </div>
-                {m.isManager && <ModeSwitch target={m.target} onClick={m.switchMode} />}
               </section>
 
               <section className="wb-dd-card">
-                <a href={m.mypageHref} className="wb-dd-item" role="menuitem">
+                <a href={ROUTES.profileEdit} className="wb-dd-item" role="menuitem">
                   <span aria-hidden="true"><UserIcon /></span>
-                  <span>마이페이지</span>
+                  <span>내 정보</span>
                 </a>
-                <a href={ROUTES.elderProfile} className="wb-dd-subitem" role="menuitem">어르신 프로필 관리</a>
+                <a href={ROUTES.location} className="wb-dd-subitem" role="menuitem">내 동네 설정</a>
                 <a href={ROUTES.profileEdit} className="wb-dd-subitem" role="menuitem">내 정보 수정</a>
                 {m.isAdmin && (
                   <a href={ROUTES.admin} className="wb-dd-item" role="menuitem">
                     <span aria-hidden="true"><ShieldIcon /></span>
-                    <span>어드민 콘솔</span>
+                    <span>운영 설정</span>
                   </a>
                 )}
                 <p className="wb-dd-section-label">고객 지원</p>
@@ -168,9 +127,9 @@ export function DesktopAuthMenu() {
                   <span aria-hidden="true"><ChatIcon /></span>
                   <span>1:1 문의하기</span>
                 </a>
-                <a href={ROUTES.faq} className="wb-dd-item is-slim" role="menuitem">
+                <a href={ROUTES.notice} className="wb-dd-item is-slim" role="menuitem">
                   <span aria-hidden="true"><QuestionIcon /></span>
-                  <span>자주 묻는 질문(FAQ)</span>
+                  <span>공지사항</span>
                 </a>
               </section>
 
@@ -220,17 +179,16 @@ export function DrawerAuthMenu() {
               <p className="wb-dd-role" style={{ margin: '2px 0 0', fontSize: 11.5, color: '#9CA3AF' }}>{m.roleLabel}</p>
             </div>
           </div>
-          {m.isManager && <ModeSwitch target={m.target} onClick={m.switchMode} />}
-          <a href={m.mypageHref} className="wb-dd-item wb-drawer-link" style={rowLink}>
+          <a href={ROUTES.profileEdit} className="wb-dd-item wb-drawer-link" style={rowLink}>
             <span aria-hidden="true"><UserIcon /></span>
-            <span>마이페이지</span>
+            <span>내 정보</span>
           </a>
-          <a href={ROUTES.elderProfile} className="wb-dd-subitem wb-drawer-link" style={{ padding: '7px 2px 7px 20px' }}>어르신 프로필 관리</a>
+          <a href={ROUTES.location} className="wb-dd-subitem wb-drawer-link" style={{ padding: '7px 2px 7px 20px' }}>내 동네 설정</a>
           <a href={ROUTES.profileEdit} className="wb-dd-subitem wb-drawer-link" style={{ padding: '7px 2px 7px 20px' }}>내 정보 수정</a>
           {m.isAdmin && (
             <a href={ROUTES.admin} className="wb-dd-item wb-drawer-link" style={rowLink}>
               <span aria-hidden="true"><ShieldIcon /></span>
-              <span>어드민 콘솔</span>
+              <span>운영 설정</span>
             </a>
           )}
           <p className="wb-dd-section-label">고객 지원</p>
@@ -238,9 +196,9 @@ export function DrawerAuthMenu() {
             <span aria-hidden="true"><ChatIcon /></span>
             <span>1:1 문의하기</span>
           </a>
-          <a href={ROUTES.faq} className="wb-dd-item is-slim wb-drawer-link" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 2px' }}>
+          <a href={ROUTES.notice} className="wb-dd-item is-slim wb-drawer-link" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '7px 2px' }}>
             <span aria-hidden="true"><QuestionIcon /></span>
-            <span>자주 묻는 질문(FAQ)</span>
+            <span>공지사항</span>
           </a>
           <button type="button" className="wb-dd-item is-danger wb-drawer-link" style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '9px 2px', fontSize: 13 }} onClick={m.onLogout}>
             <span aria-hidden="true"><LogoutIcon /></span>

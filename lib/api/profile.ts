@@ -1,42 +1,42 @@
 /**
- * 내 정보(프로필) 조회·수정·탈퇴 (예전 profile-edit.html).
- * 수정은 sql/profile_self_update.sql 의 update_user_profile() RPC 로만 합니다 (RLS: 본인만).
+ * 내 정보(프로필) 조회·수정·탈퇴.
+ * 수정은 update_my_profile() RPC 로만 합니다 — profiles 에는 직접 쓰기 권한이 없습니다
+ * (supabase/migrations/*_foundation_profiles_admin.sql).
  */
 import type { WBSupabaseClient } from '@/lib/supabase/client';
 import { invokeEdgeFunction } from './edge-functions';
 
 export type MyProfile = {
   name: string | null;
+  nickname: string | null;
   phone: string | null;
-  address: string | null;
-  address_detail: string | null;
-  notify_care: boolean | null;
+  phone_verified_at: string | null;
+  notify_service: boolean | null;
   notify_marketing: boolean | null;
 };
 
 export async function getMyProfile(client: WBSupabaseClient, userId: string): Promise<MyProfile | null> {
   const { data, error } = await client
     .from('profiles')
-    .select('name, phone, address, address_detail, notify_care, notify_marketing')
+    .select('name, nickname, phone, phone_verified_at, notify_service, notify_marketing')
     .eq('id', userId)
     .maybeSingle();
   if (error) throw error;
   return (data as MyProfile | null) ?? null;
 }
 
+/** 이름·닉네임·알림 설정 저장. 휴대폰 번호는 여기서 바꿀 수 없습니다(본인인증 경로 전용). */
 export async function updateMyProfile(
   client: WBSupabaseClient,
-  input: { name: string; address: string | null; addressDetail: string | null; notifyCare: boolean; notifyMarketing: boolean },
+  input: { name: string; nickname: string | null; notifyService: boolean; notifyMarketing: boolean },
 ) {
-  const { error } = await client.rpc('update_user_profile', {
+  const { error } = await client.rpc('update_my_profile', {
     p_name: input.name,
-    p_address: input.address,
-    p_address_detail: input.addressDetail,
-    p_notify_care: input.notifyCare,
+    p_nickname: input.nickname ?? undefined,
+    p_notify_service: input.notifyService,
     p_notify_marketing: input.notifyMarketing,
   });
   if (error) throw error;
-  // 헤더 이름 표시가 따라가도록 auth 메타데이터도 맞춤 (실패해도 저장 자체는 완료)
   try {
     await client.auth.updateUser({ data: { name: input.name } });
   } catch (e) {
@@ -44,7 +44,6 @@ export async function updateMyProfile(
   }
 }
 
-/** 이메일 변경 요청 → 새 주소로 확인 메일 발송 (이메일 가입 계정만) */
 export async function requestEmailChange(client: WBSupabaseClient, newEmail: string) {
   return client.auth.updateUser({ email: newEmail });
 }

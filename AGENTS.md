@@ -17,13 +17,18 @@
   고칠 때는 동작이 바뀌지 않게 주의하고, 가능하면 상태 기반 React 컴포넌트로 조금씩 옮기세요.
 - 페이지 이동은 일부러 전체 새로 고침(`<a>`)을 씁니다 — 옮긴 스크립트가 페이지가 열릴 때 한 번만 동작을 붙이기 때문.
 
-## 가격
-- 화면의 모든 요금은 `lib/catalog.json`(설명: `lib/services.ts`). 바꿀 때는 서버 결제 검증 SQL 함수도 같은 값으로 바꾸고 DB 에 실행해야 함 —
-  `npm run check:prices` 로 확인. 자세한 절차: VERIFICATION_CHECKLIST.md '전달 내용 1'.
+## 동네 심부름 개편 (브랜치 `feat/errand-pivot`)
+- 서비스가 시니어 돌봄 → **동네 심부름 C2C 중개**로 바뀌는 중입니다. 옛 돌봄 화면·`sql/`·`lib/catalog.json` 은 지웠고, 옛 주소는 `next.config.ts` 가 리다이렉트합니다.
+- DB 는 **`supabase/migrations/` 만** 정답입니다(수동 SQL 파일 금지). 로컬 실행·개발용 원격 프로젝트·테스트: [supabase/README.md](supabase/README.md).
+- 운영자가 바꾸는 값(수수료율·최소 수수료·최소 심부름비·자동확정 시간·안전결제 스위치)은 `platform_settings` 테이블 + `/admin` 화면.
+- 안전결제는 기본 **꺼짐**. 돈은 PG 에스크로/지급대행으로만 움직이고(운영자 계좌 보관·수동 송금 금지), PG 호출은 `supabase/functions/_shared/payout.ts` 의 `PayoutProvider` 구현에만 둡니다.
+- 중개자 고지문·금지 품목 문구는 `lib/legal.ts` 한 곳에서.
 
 ## 명령어
-- `npm run dev` (http://localhost:5500) · `npm run lint` · `npm run typecheck` · `npm run check:prices` · `npm run build` / `npm start`
-- 로컬 `.env` 는 **운영 DB** 를 가리킵니다 — 신청·결제·탈퇴 등 데이터가 바뀌는 동작을 함부로 실행하지 마세요.
+- `npm run dev` (http://localhost:5500) · `npm run lint` · `npm run typecheck` · `npm run build` / `npm start`
+- `npm run db:test` (pgTAP) · `npm run db:types` (`lib/types/database.ts` 재생성) — 둘 다 로컬 Supabase 가 떠 있어야 함
+- **운영 Supabase 프로젝트(`layvjisfeivkzowopkco`)에는 이 브랜치의 마이그레이션을 적용하지 마세요.** 개발은 로컬 또는 별도 개발 프로젝트에서만.
+  옛 `.env` 가 운영 DB 를 가리킨다면 `.env.local` 로 로컬/개발 주소를 덮어쓰세요.
 
 ## 배포 전 확인
 [VERIFICATION_CHECKLIST.md](VERIFICATION_CHECKLIST.md) 를 따르세요.

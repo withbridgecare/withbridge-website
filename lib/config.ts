@@ -39,23 +39,17 @@ export const TELEGRAM_BOT_USERNAME = (process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERN
 /** 이용약관 버전 — app/(site)/terms 의 '약관 버전'과 같게 유지 (약관을 개정하면 함께 갱신) */
 export const TERMS_VERSION = '2026-10-26';
 
-/** 화면 주소. 아직 레거시 HTML 인 페이지도 같은 주소로 열립니다(next.config.ts rewrites). */
+/** 화면 주소. 없어진 돌봄 서비스 주소는 next.config.ts 의 redirects 가 새 주소로 보냅니다(원칙 6). */
 export const ROUTES = {
   home: '/',
-  story: '/story',
-  services: '/#services',
-  howItWorks: '/#how-it-works',
-  faq: '/#faq',
+  location: '/location',
   notice: '/notice',
-  pricing: '/pricing',
-  apply: '/apply',
   login: '/login',
   signup: '/signup',
-  mypage: '/mypage',
-  mypageManager: '/mypage-manager',
-  elderProfile: '/mypage?tab=elder',
   profileEdit: '/profile-edit',
   admin: '/admin',
+  superAdmin: '/super-admin',
+  adminLogs: '/admin-logs',
   terms: '/terms',
   privacy: '/privacy',
 } as const;
@@ -64,6 +58,6 @@ export const ROUTES = {
  * 로그인·결제 후 돌아올 주소. 웹은 현재 도메인 기준이고,
  * 앱(WebView/Expo)으로 확장하면 이 함수만 바꾸면 됩니다.
  */
-export function authRedirectUrl(origin: string, path: string = '/index.html'): string {
+export function authRedirectUrl(origin: string, path: string = '/'): string {
   return origin + path;
 }

@@ -4,10 +4,10 @@
  * 상태 기반 React 로 정리하면서 이 파일의 사용처를 줄여 나가세요.
  */
 import { getSupabase } from '@/lib/supabase/client';
-import { claimServiceApplications, hasUnpaidExtraCharge, lookupAdmin, lookupManager } from '@/lib/api/auth';
+import { lookupAdmin } from '@/lib/api/auth';
 import { invokeEdgeFunction } from '@/lib/api/edge-functions';
 import { requestPayment } from '@/lib/payments/portone';
-import { getUserMode, isLoggingOut, readPendingApplications, setUserMode, writePendingApplications, type UserMode } from './storage';
+import { isLoggingOut } from './storage';
 import { attachPhotoResolver, stripCheckpointPii } from './privacy';
 import { clearLocalCareData } from './storage';
 
@@ -15,28 +15,14 @@ export function createLegacyShims(opts: { showLoginModal?: (target?: string, o?:
   const client = getSupabase();
   const WBAuth = {
     client,
-    async checkIsManager(userId: string) {
-      return (await lookupManager(client, userId)) === 'yes';
-    },
     async checkIsAdmin(userId: string) {
       return (await lookupAdmin(client, userId)) === 'yes';
     },
-    hasUnpaidExtraCharge: (userId: string) => hasUnpaidExtraCharge(client, userId),
-    getUserMode: (): UserMode => getUserMode(),
-    setUserMode: (m: UserMode) => setUserMode(m),
     get loggingOut() {
       return isLoggingOut();
     },
     navigate: (url: string) => (window.location.href = url),
     showLoginModal: (target?: string, o?: { required?: boolean }) => opts.showLoginModal?.(target, o),
-    async claimPendingApplications() {
-      const list = readPendingApplications();
-      if (!list.length) return;
-      const ids = list.map((x) => x.id);
-      const claimed = await claimServiceApplications(client, ids);
-      if (claimed === null) return;
-      writePendingApplications(readPendingApplications().filter((x) => !ids.includes(x.id)));
-    },
   };
   const WBEdgeFn = {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

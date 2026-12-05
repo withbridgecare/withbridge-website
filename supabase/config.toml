@@ -1,91 +1,65 @@
-# 이 저장소에 Supabase CLI 프로젝트가 아직 연결되어 있지 않다면 `supabase init` / `supabase link`로
-# project_id 등 나머지 설정을 채워 넣으세요. 여기서는 Edge Functions의 JWT 검증 여부만 명시합니다.
+# Supabase CLI 설정 — 로컬 개발 스택(`npx supabase start`)과 Edge Function 배포 옵션.
+#
+# ⚠ 운영 DB 보호: 이 저장소는 운영 프로젝트에 link 된 상태로 커밋하지 않습니다(supabase/.temp 는 .gitignore).
+#   개발용 원격 프로젝트에 반영할 때는 반드시 그 프로젝트 ref 로 직접 link 한 뒤 `supabase db push` 하세요.
+#   자세한 절차: supabase/README.md
+#
+# 여기에 적지 않은 항목은 CLI 기본값을 씁니다. 전체 항목 설명:
+#   https://supabase.com/docs/guides/local-development/cli/config
+
+project_id = "withbridge-errand"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+# 운영 프로젝트와 같은 메이저 버전(2026-12 확인: 17.6)
+major_version = 17
+
+[db.migrations]
+enabled = true
+
+[db.seed]
+# 로컬 `supabase db reset` 때만 실행되는 개발용 데이터(관리자 계정 등). 원격 DB 에는 적용되지 않습니다.
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[studio]
+port = 54323
+
+[auth]
+site_url = "http://localhost:5500"
+additional_redirect_urls = ["http://localhost:5500/**", "http://127.0.0.1:5500/**"]
+jwt_expiry = 3600
+enable_signup = true
+
+[auth.email]
+# 로컬에서는 메일 확인 없이 바로 로그인되게 합니다(원격 프로젝트 설정은 대시보드에서 따로 관리).
+enable_confirmations = false
+
+# 카카오 로그인은 로컬에서 키가 있을 때만 켭니다:
+#   SUPABASE_AUTH_EXTERNAL_KAKAO_CLIENT_ID / SUPABASE_AUTH_EXTERNAL_KAKAO_SECRET 환경 변수를 설정한 뒤 enabled = true
+[auth.external.kakao]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_KAKAO_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_KAKAO_SECRET)"
+
+# ── Edge Functions ─────────────────────────────────────────────────────────
 
 [functions.get-portone-payment-config]
 # 브라우저 결제창에 필요한 공개 Store ID/Channel Key만 반환합니다. API Secret은 응답하지 않습니다.
+# (안전결제 스위치가 꺼져 있는 동안에는 화면에서 호출하지 않습니다 — platform_settings.safe_payment_enabled)
 verify_jwt = false
-
-[functions.issue-virtual-account]
-# 로그인한 보호자만 호출 가능 — Authorization 헤더의 Supabase 액세스 토큰을 게이트웨이가 먼저 검증합니다.
-verify_jwt = true
-
-[functions.confirm-extra-charge-payment]
-# 로그인한 보호자만 호출 가능 — mypage.html 자체가 로그인 사용자 전용이라 issue-virtual-account 와 달리
-# 비로그인 신청 경로는 없습니다.
-verify_jwt = true
-
-[functions.confirm-package-order-payment]
-# 로그인한 보호자만 호출 가능 — 패키지 구매는 mypage.html(로그인 전용 화면)에서만 가능합니다.
-verify_jwt = true
-
-[functions.cancel-payment]
-# 로그인한 관리자만 호출 가능 — 함수 내부에서 is_admin() RPC로 한 번 더 확인합니다(fail closed).
-verify_jwt = true
-
-[functions.admin-refund-application]
-# 로그인한 관리자만 호출 가능 — cancel-payment 와 동일하게 함수 내부에서 profiles.role 을 직접
-# 조회해 한 번 더 확인합니다(fail closed).
-verify_jwt = true
-
-[functions.portone-webhook]
-# PortOne이 Supabase 로그인 토큰 없이 직접 호출하므로 꺼야 합니다. 대신 함수 내부에서
-# PORTONE_WEBHOOK_SECRET 서명 검증 + PortOne API 재조회로 신뢰성을 확보합니다.
-verify_jwt = false
-
-[functions.submit-manager-application]
-# 로그인한 지원자만 호출 가능 — manager-apply.html 의 지원서 제출 창구(연락처 중복/IP 레이트리밋/
-# 허니팟 검사를 이 함수가 수행한 뒤 service_role 로 insert 합니다. 자세한 내용은
-# sql/manager_application_anti_abuse.sql, supabase/functions/submit-manager-application 참고).
-verify_jwt = true
-
-[functions.generate-care-report]
-# 로그인한 매니저만 호출 가능 — mypage-manager.html '케어 리포트 작성' 모달의 [AI 리포트 초안 생성]
-# 버튼이 호출합니다. OPENAI_API_KEY 또는 GEMINI_API_KEY 를 Supabase Edge Function Secrets 로 등록해야
-# 동작합니다(둘 다 없으면 AI_NOT_CONFIGURED 를 돌려줄 뿐, 리포트 제출 자체는 계속 가능합니다).
-verify_jwt = true
 
 [functions.delete-account]
 # 로그인한 본인만 호출 가능 — 함수 내부에서 auth.getUser() 로 토큰을 직접 검증하고, 그 토큰의
-# 사용자 자신만 차단합니다(sql/profile_account_management.sql 의 deactivate_own_account() 와 짝).
+# 사용자 자신만 차단합니다(마이그레이션의 deactivate_own_account() 와 짝).
 verify_jwt = true
 
-[functions.notify-care-request]
-# Supabase Database Webhook(대시보드에서 service_applications INSERT/UPDATE 에 등록, 로그인 토큰 없이
-# 직접 호출)이 호출하므로 꺼야 합니다. 대신 함수 내부에서 X-Webhook-Secret 헤더를 DB_WEBHOOK_SECRET
-# 과 비교해 검증합니다(Database Webhook 등록 시 이 헤더를 꼭 추가하세요). 자세한 내용은
-# sql/telegram_care_request_notifications.sql, supabase/functions/notify-care-request 참고.
-verify_jwt = false
-
-[functions.telegram-webhook]
-# Telegram이 Supabase 로그인 토큰 없이 직접 호출하므로 꺼야 합니다. 대신 함수 내부에서
-# X-Telegram-Bot-Api-Secret-Token 헤더를 TELEGRAM_WEBHOOK_SECRET 과 비교해 검증합니다(Telegram
-# setWebhook 호출 시 secret_token 파라미터로 같은 값을 등록하세요). 자세한 내용은
-# supabase/functions/telegram-webhook 맨 위 주석 참고.
-verify_jwt = false
-
-[functions.notify-care-report-alimtalk]
-# Supabase Database Webhook(대시보드에서 care_reports INSERT 에 등록, 로그인 토큰 없이 직접 호출)이
-# 호출하므로 꺼야 합니다. 대신 함수 내부에서 X-Webhook-Secret 헤더를 DB_WEBHOOK_SECRET 과 비교해
-# 검증합니다(notify-care-request 와 같은 비밀값 재사용 — Database Webhook 등록 시 이 헤더를 꼭
-# 추가하세요). 자세한 내용은 supabase/functions/notify-care-report-alimtalk 맨 위 주석 참고.
-verify_jwt = false
-
-[functions.cancel-expired-applications]
-# pg_cron이 service_role 키를 Authorization 헤더에 담아 호출합니다(sql/matching_expiry_auto_refund.sql
-# 맨 아래 스케줄). service_role 키도 유효하게 서명된 JWT라 게이트웨이 검증을 통과하고, 함수 내부에서
-# 한 번 더 그 키 자체인지 정확히 비교해 일반 사용자/익명 키 호출을 막습니다. 로그인한 관리자의 access
-# token 도 같은 이유로 게이트웨이 검증은 통과하며, 함수 내부에서 profiles.role='admin' 을 다시 확인한
-# 뒤에만 수동 실행(cron 미동작 환경에서의 테스트용) 경로를 허용합니다.
+[functions.admin-set-member-status]
+# 로그인한 관리자만 호출 가능 — 함수 내부에서 profiles.role 을 다시 확인합니다(fail closed).
 verify_jwt = true
-
-[functions.notify-partner-inquiry]
-# 제휴 문의 DB 트리거(sql/partner_inquiry_notify_webhook.sql, pg_net)가 로그인 토큰 없이 직접 호출하므로
-# 꺼야 합니다. 켜져 있으면 Supabase 입구에서 401(Missing authorization header)로 막혀 함수 로그에도
-# 남지 않고 메일이 나가지 않습니다. 대신 함수 내부에서 x-webhook-secret 헤더를
-# PARTNER_INQUIRY_WEBHOOK_SECRET 과 비교해 검증합니다.
-verify_jwt = false
-
-[functions.send-status-alimtalk]
-# 케어 상태 변경 DB 트리거(sql/care_status_alimtalk_webhook.sql, pg_net)가 로그인 토큰 없이 직접 호출하므로
-# 꺼야 합니다. 대신 함수 내부에서 x-webhook-secret 헤더를 ALIMTALK_WEBHOOK_SECRET 과 비교해 검증합니다.
-verify_jwt = false

@@ -4,22 +4,20 @@
  * 로그인 상태를 사이트 전체에 공유하는 React Context (예전 js/auth-header.js 의 상태 관리 부분).
  *
  * - getSession() + onAuthStateChange() 로 로그인/로그아웃/다른 탭 변경을 감지
- * - 로그인되면: 매니저/관리자 여부 확인(실패 시 몇 번 재시도, 끝내 실패하면 메뉴를 숨김 = fail closed),
- *   비로그인 신청서 연결, 로그인 전에 가려던 페이지로 이동
+ * - 로그인되면: 관리자 여부 확인(실패 시 몇 번 재시도, 끝내 실패하면 메뉴를 숨김 = fail closed),
+ *   로그인 전에 가려던 페이지로 이동
  * - 로그인 필요 안내 모달 / 전화 상담 모달도 여기서 띄웁니다.
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { getSupabase } from '@/lib/supabase/client';
-import { claimServiceApplications, lookupAdmin, lookupManager, type LookupState } from '@/lib/api/auth';
+import { lookupAdmin, type LookupState } from '@/lib/api/auth';
 import {
   clearLocalCareData,
   clearUserMode,
   consumePostLoginRedirect,
   maybeLoggedIn,
-  readPendingApplications,
   rememberPostLoginRedirect,
-  writePendingApplications,
 } from '@/lib/browser/storage';
 import { ROUTES, SITE } from '@/lib/config';
 import { attachPhotoResolver, scrubLegacyCheckpoints } from '@/lib/browser/privacy';
@@ -33,7 +31,6 @@ type AuthContextValue = {
   ready: boolean;
   user: User | null;
   /** null = 아직 모름(확인 중/실패) */
-  isManager: boolean | null;
   isAdmin: boolean | null;
   logout: (opts?: { redirectTo?: string }) => Promise<void>;
   /** 로그인 상태면 target 으로 이동, 아니면 로그인 안내 모달 */
@@ -101,29 +98,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }, 0);
     return () => clearTimeout(t);
   }, []);
-  const claiming = useRef(false);
-
   const client = useMemo(() => getSupabase(), []);
-  const managerLookup = useCallback((id: string) => lookupManager(client, id), [client]);
   const adminLookup = useCallback((id: string) => lookupAdmin(client, id), [client]);
-  const isManager = useRoleCheck(user?.id ?? null, managerLookup);
   const isAdmin = useRoleCheck(user?.id ?? null, adminLookup);
-
-  const claimPendingApplications = useCallback(async () => {
-    if (claiming.current) return;
-    const list = readPendingApplications();
-    if (!list.length) return;
-    claiming.current = true;
-    try {
-      const ids = list.map((x) => x.id);
-      const claimed = await claimServiceApplications(client, ids);
-      if (claimed === null) return; // 실패 → 기억은 남겨 두고 다음에 재시도
-      writePendingApplications(readPendingApplications().filter((x) => !ids.includes(x.id)));
-      if (claimed.length) window.dispatchEvent(new CustomEvent('wb-applications-claimed', { detail: { ids: claimed } }));
-    } finally {
-      claiming.current = false;
-    }
-  }, [client]);
 
   // 개인정보 보호: 비공개 사진 서명 URL 자동 교체 + 예전 로컬 체크포인트 정리 (예전 privacy-guard.js)
   useEffect(() => {
@@ -138,7 +115,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(session?.user ?? null);
       setSessionChecked(true);
       if (session?.user) {
-        claimPendingApplications();
         const target = consumePostLoginRedirect();
         if (target) window.location.href = '/' + target.replace(/^\//, '');
       }
@@ -160,7 +136,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       clearTimeout(fallback);
       sub.subscription.unsubscribe();
     };
-  }, [client, claimPendingApplications]);
+  }, [client]);
 
   const logout = useCallback(
     async (opts?: { redirectTo?: string }) => {
@@ -238,7 +214,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  const value: AuthContextValue = { ready, user, isManager, isAdmin, logout, goIfLoggedIn, showLoginModal, handlePhoneClick };
+  const value: AuthContextValue = { ready, user, isAdmin, logout, goIfLoggedIn, showLoginModal, handlePhoneClick };
 
   return (
     <AuthContext.Provider value={value}>

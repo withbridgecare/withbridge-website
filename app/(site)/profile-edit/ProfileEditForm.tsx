@@ -4,7 +4,8 @@
  * 내 정보 수정 (예전 profile-edit.html 의 인라인 스크립트를 React 로).
  *  - 로그인 안 했으면 로그인 화면으로 (돌아올 곳 기억)
  *  - 기본 정보(이름 수정 · 휴대폰은 비어 있을 때만 1회 입력 후 고정 · 이메일 인증 상태/재발송/변경)
- *  - 주소지(카카오 우편번호 검색) · 알림 수신 설정 → update_user_profile() RPC 로 저장
+ *  - 닉네임(동네 피드에 보이는 이름) · 알림 수신 설정 → update_my_profile() RPC 로 저장
+ *  - 내 동네는 /location 화면에서 설정
  *  - 회원 탈퇴: DB 비식별화 → delete-account Edge Function
  */
 import { useEffect, useRef, useState } from 'react';
@@ -12,10 +13,9 @@ import type { User } from '@supabase/supabase-js';
 import { getSupabase } from '@/lib/supabase/client';
 import { EMAIL_PATTERN, resendSignupEmail, setInitialPhoneIfMissing } from '@/lib/api/auth';
 import { getMyProfile, requestEmailChange, updateMyProfile, withdrawAccount } from '@/lib/api/profile';
+import { getMyLocation } from '@/lib/api/location';
 import { rememberPostLoginRedirect } from '@/lib/browser/storage';
 import { ROUTES, SITE } from '@/lib/config';
-
-const POSTCODE_SRC = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
 
 function formatPhoneDigits(digits: string) {
   if (digits.length < 4) return digits;
@@ -32,9 +32,9 @@ export function ProfileEditForm() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [phoneLocked, setPhoneLocked] = useState(true);
-  const [address, setAddress] = useState('');
-  const [addressDetail, setAddressDetail] = useState('');
-  const [notifyCare, setNotifyCare] = useState(true);
+  const [nickname, setNickname] = useState('');
+  const [regionName, setRegionName] = useState<string | null>(null);
+  const [notifyService, setNotifyService] = useState(true);
   const [notifyMarketing, setNotifyMarketing] = useState(false);
   const [banner, setBanner] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
@@ -51,7 +51,6 @@ export function ProfileEditForm() {
   const [withdrawing, setWithdrawing] = useState(false);
 
   const errorRef = useRef<HTMLParagraphElement>(null);
-  const detailRef = useRef<HTMLInputElement>(null);
 
   // 로그인 확인 + 프로필 불러오기
   useEffect(() => {
@@ -72,45 +71,27 @@ export function ProfileEditForm() {
         if (p) {
           if (p.name) setName(p.name);
           if (p.phone) setPhone(p.phone);
-          if (p.address) setAddress(p.address);
-          if (p.address_detail) setAddressDetail(p.address_detail);
-          setNotifyCare(p.notify_care !== false);
+          if (p.nickname) setNickname(p.nickname);
+          setNotifyService(p.notify_service !== false);
           setNotifyMarketing(p.notify_marketing === true);
           setPhoneLocked(!!p.phone);
         }
       } catch (e) {
         console.warn('[profile-edit] profiles 조회 실패(기본값으로 계속 진행):', e);
       }
+      try {
+        const loc = await getMyLocation(client);
+        setRegionName(loc?.regionFullName ?? null);
+      } catch (e) {
+        console.warn('[profile-edit] 동네 조회 실패:', e);
+      }
       setLoading(false);
     })();
-  }, []);
-
-  // 카카오(다음) 우편번호 스크립트
-  useEffect(() => {
-    if (document.querySelector(`script[src="${POSTCODE_SRC}"]`)) return;
-    const s = document.createElement('script');
-    s.src = POSTCODE_SRC;
-    document.head.appendChild(s);
   }, []);
 
   const showError = (text: string | null) => {
     setBanner(text ? { kind: 'error', text } : null);
     if (text) requestAnimationFrame(() => errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
-  };
-
-  const openAddressSearch = () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- 다음 우편번호 SDK 는 타입 정의가 없습니다
-    const daum = (window as any).daum;
-    if (!daum?.Postcode) {
-      alert('주소 검색 서비스를 불러오지 못했어요. 네트워크 상태를 확인하고 새로고침 후 다시 시도해 주세요.');
-      return;
-    }
-    new daum.Postcode({
-      oncomplete: (data: { roadAddress?: string; jibunAddress?: string }) => {
-        setAddress(data.roadAddress || data.jibunAddress || '');
-        detailRef.current?.focus();
-      },
-    }).open();
   };
 
   const isKakao = (user?.app_metadata?.provider || '') === 'kakao';
@@ -172,35 +153,33 @@ export function ProfileEditForm() {
     e.preventDefault();
     const client = getSupabase();
     const n = name.trim();
-    const addr = address.trim();
-    const detail = addressDetail.trim();
+    const nick = nickname.trim();
     const phoneDigits = phoneLocked ? '' : phone.replace(/\D/g, '');
     showError(null);
     if (!n) return showError('이름을 입력해 주세요.');
     if (n.length > 30) return showError('이름은 30자 이내로 입력해 주세요.');
     if (!phoneLocked && phoneDigits && (phoneDigits.length < 9 || phoneDigits.length > 11)) return showError('휴대폰 번호를 정확히 입력해 주세요. (예: 010-1234-5678)');
-    if (detail && !addr) return showError('상세주소를 입력하려면 먼저 주소를 검색해 주세요.');
+    if (nick && (nick.length < 2 || nick.length > 20)) return showError('닉네임은 2~20자로 입력해 주세요.');
 
     setSaving(true);
     try {
       try {
-        await updateMyProfile(client, { name: n, address: addr || null, addressDetail: detail || null, notifyCare, notifyMarketing });
+        await updateMyProfile(client, { name: n, nickname: nick || null, notifyService, notifyMarketing });
       } catch (err) {
-        console.error('[profile-edit] update_user_profile 실패:', err);
+        console.error('[profile-edit] update_my_profile 실패:', err);
         return showError('저장에 실패했습니다. 잠시 후 다시 시도해 주세요.');
       }
       if (!phoneLocked && phoneDigits) {
         const res = await setInitialPhoneIfMissing(client, phoneDigits);
         if (res.error) {
           console.error('[profile-edit] set_initial_phone_if_missing 실패:', res.error);
-          return showError('이름/주소/알림 설정은 저장됐지만, 휴대폰 번호 저장에는 실패했습니다. 잠시 후 다시 시도해 주세요.');
+          return showError('이름/닉네임/알림 설정은 저장됐지만, 휴대폰 번호 저장에는 실패했습니다. 잠시 후 다시 시도해 주세요.');
         }
         const saved = (res.data as { phone?: string | null } | null)?.phone;
         if (saved) setPhone(saved);
         setPhoneLocked(true);
       }
-      setBanner({ kind: 'success', text: '저장되었습니다. 마이페이지로 이동합니다...' });
-      setTimeout(() => (window.location.href = ROUTES.mypage), 1100);
+      setBanner({ kind: 'success', text: '저장되었습니다.' });
     } catch (err) {
       console.error('[profile-edit] 저장 중 예외:', err);
       showError('저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
@@ -235,14 +214,14 @@ export function ProfileEditForm() {
   return (
     <main className="pe-main">
       <div className="pe-head-wrap">
-        <a href={ROUTES.mypage} className="pe-back">
+        <a href={ROUTES.home} className="pe-back">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <polyline points="15 18 9 12 15 6"></polyline>
           </svg>
-          {' '}마이페이지로
+          {' '}홈으로
         </a>
         <h1 className="pe-page-title">내 정보 수정</h1>
-        <p className="pe-page-sub">기본 정보, 주소지, 알림 수신 설정을 확인하고 수정할 수 있어요.</p>
+        <p className="pe-page-sub">기본 정보, 닉네임, 알림 수신 설정을 확인하고 수정할 수 있어요.</p>
       </div>
       <div className="pe-loading" hidden={!loading}>
         불러오는 중...
@@ -259,7 +238,7 @@ export function ProfileEditForm() {
         <section className="pe-row">
           <div className="pe-row-label">
             <h2>기본 정보</h2>
-            <p>이름을 확인하고 수정할 수 있습니다. 이메일과 휴대폰 번호는 연동된 카카오 계정 정보를 기반으로 안전하게 보호됩니다.</p>
+            <p>이름은 매칭된 상대와 운영자에게만 보입니다. 이메일과 휴대폰 번호는 안전하게 보호됩니다.</p>
           </div>
           <div className="pe-row-fields">
             <div className="pe-fields-grid cols-2">
@@ -285,8 +264,8 @@ export function ProfileEditForm() {
                 )}
                 <p className="pe-hint">
                   {phoneLocked
-                    ? '휴대폰 번호는 카카오 계정에 연동된 번호로 고정되며, 여기서 수정할 수 없습니다.'
-                    : '케어 알림톡 수신을 위해 휴대폰 번호를 입력해 주세요. (1회 저장 후 고정됩니다)'}
+                    ? '휴대폰 번호는 한 번 저장하면 여기서 수정할 수 없습니다. (휴대폰 본인인증 도입 시 인증 번호로 바뀝니다)'
+                    : '심부름 진행 알림을 받을 휴대폰 번호를 입력해 주세요. (1회 저장 후 고정됩니다)'}
                 </p>
               </div>
               <div className="pe-field">
@@ -332,25 +311,25 @@ export function ProfileEditForm() {
           </div>
         </section>
 
-        {/* 주소지 관리 */}
+        {/* 닉네임 · 내 동네 */}
         <section className="pe-row">
           <div className="pe-row-label">
-            <h2>주소지 관리</h2>
-            <p>픽업·동행 서비스 신청 시 기본 주소로 활용돼요.</p>
+            <h2>동네 프로필</h2>
+            <p>동네 피드에는 실명 대신 닉네임이 보여요.</p>
           </div>
           <div className="pe-row-fields">
             <div className="pe-field">
-              <label htmlFor="peAddress">주소</label>
-              <div className="pe-field-row">
-                <input type="text" id="peAddress" readOnly autoComplete="off" maxLength={200} placeholder="우편번호 찾기 버튼을 눌러 주소를 선택해 주세요" value={address} onClick={openAddressSearch} />{' '}
-                <button type="button" className="pe-search-btn" onClick={openAddressSearch}>
-                  우편번호 찾기
-                </button>
-              </div>
+              <label htmlFor="peNickname">닉네임</label>
+              <input type="text" id="peNickname" maxLength={20} autoComplete="nickname" placeholder="2~20자" value={nickname} onChange={(e) => setNickname(e.target.value)} />
             </div>
             <div className="pe-field">
-              <label htmlFor="peAddressDetail">상세주소</label>
-              <input type="text" id="peAddressDetail" ref={detailRef} maxLength={100} autoComplete="off" placeholder="예: 101동 1502호" value={addressDetail} onChange={(e) => setAddressDetail(e.target.value)} />
+              <label htmlFor="peRegion">내 동네</label>
+              <div className="pe-field-row">
+                <input type="text" id="peRegion" readOnly disabled value={regionName ?? '아직 설정하지 않았어요'} />{' '}
+                <a href={ROUTES.location} className="pe-search-btn">
+                  동네 설정
+                </a>
+              </div>
             </div>
           </div>
         </section>
@@ -363,10 +342,10 @@ export function ProfileEditForm() {
           </div>
           <div className="pe-row-fields">
             <div className="pe-checkbox-field">
-              <input type="checkbox" id="peNotifyCare" checked={notifyCare} onChange={(e) => setNotifyCare(e.target.checked)} />{' '}
-              <label htmlFor="peNotifyCare">
-                <span className="pe-checkbox-title">케어 안내 알림 수신 동의</span>{' '}
-                <span className="pe-checkbox-desc">매니저 배정·일정 변경·결제 안내 등 운영 알림. 끄면 중요 안내를 놓칠 수 있어요.</span>
+              <input type="checkbox" id="peNotifyService" checked={notifyService} onChange={(e) => setNotifyService(e.target.checked)} />{' '}
+              <label htmlFor="peNotifyService">
+                <span className="pe-checkbox-title">심부름 진행 알림 수신 동의</span>{' '}
+                <span className="pe-checkbox-desc">매칭·완료 확인·결제 안내 등 거래 알림. 끄면 중요 안내를 놓칠 수 있어요.</span>
               </label>
             </div>
             <div className="pe-checkbox-field">
@@ -380,7 +359,7 @@ export function ProfileEditForm() {
         </section>
 
         <div className="pe-action-bar">
-          <a href={ROUTES.mypage} className="pe-btn-sm is-ghost">
+          <a href={ROUTES.home} className="pe-btn-sm is-ghost">
             취소
           </a>{' '}
           <button type="submit" className="pe-btn-sm is-primary" disabled={saving}>
@@ -392,7 +371,7 @@ export function ProfileEditForm() {
         <section className="pe-row is-danger-row">
           <div className="pe-row-label">
             <h2>계정 관리</h2>
-            <p>탈퇴하면 로그인할 수 없고, 이름·연락처·주소 정보가 모두 지워집니다.</p>
+            <p>탈퇴하면 로그인할 수 없고, 이름·연락처·동네·위치 정보가 모두 지워집니다.</p>
           </div>
           <div className="pe-row-fields">
             <button type="button" className="pe-link-danger" onClick={() => setWithdrawOpen(true)}>
@@ -407,7 +386,7 @@ export function ProfileEditForm() {
           <div className="wb-login-modal-card">
             <p className="wb-login-modal-title">정말 탈퇴하시겠어요?</p>
             <p className="wb-login-modal-body">
-              탈퇴하면 이 계정으로 다시 로그인할 수 없고, 이름·연락처·주소 정보가 모두 지워집니다. 진행 중인 신청/결제 내역은 법적 보관 의무에 따라 유지됩니다.
+              탈퇴하면 이 계정으로 다시 로그인할 수 없고, 이름·연락처·동네·위치 정보가 모두 지워집니다. 거래·결제 내역은 법적 보관 의무에 따라 유지됩니다.
             </p>
             <div className="wb-login-modal-actions">
               <button type="button" className="wb-login-modal-btn wb-login-modal-cancel" onClick={() => setWithdrawOpen(false)}>
