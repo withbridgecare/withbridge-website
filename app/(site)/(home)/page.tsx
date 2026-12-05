@@ -2,6 +2,7 @@ import '../../styles/errand.css';
 import type { Metadata } from 'next';
 import { MediationDisclaimer } from '@/components/site/MediationDisclaimer';
 import { HomeLocationCard } from './HomeLocationCard';
+import { HomeQuickButtons } from './HomeQuickButtons';
 
 export const metadata: Metadata = {
   title: { absolute: '위드브릿지 | 우리 동네 심부름' },
@@ -9,8 +10,8 @@ export const metadata: Metadata = {
 };
 
 /**
- * 메인 — 동네 심부름 서비스 (개편 단계 1).
- * 단계 2에서 퀵버튼 3종, 동네 배너, 주변 심부름 피드가 이 화면에 들어옵니다.
+ * 메인 — 동네 심부름 서비스.
+ * 퀵버튼 3종(단계 2) → 요청서, 내 동네 카드. 동네 배너는 단계 7에서 들어옵니다.
  */
 export default function HomePage() {
   return (
@@ -31,6 +32,7 @@ export default function HomePage() {
       </section>
 
       <div className="er-wrap">
+        <HomeQuickButtons />
         <HomeLocationCard />
 
         <section className="er-card">
@@ -51,7 +53,7 @@ export default function HomePage() {
         <section className="er-card">
           <h2 className="er-card-title">지금은 준비 중이에요</h2>
           <p className="er-card-desc" style={{ marginBottom: 0 }}>
-            인천 지역부터 먼저 문을 열 예정이에요. 미리 내 동네를 설정해 두시면 서비스가 열릴 때 바로 주변 심부름을 볼 수 있어요.
+            인천 지역부터 먼저 문을 열 예정이에요. 지금은 심부름을 올리고 주변 심부름을 볼 수 있고, 헬퍼 등록·수락은 곧 열려요.
           </p>
         </section>
 

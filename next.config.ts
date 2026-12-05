@@ -102,6 +102,14 @@ const nextConfig: NextConfig = {
         ],
       },
       {
+        // 심부름 목록·등록·상세·내 글 — 로그인 회원 전용, 개인 위치 기반
+        source: '/errands/:path*',
+        headers: [
+          { key: 'X-Robots-Tag', value: 'noindex, nofollow' },
+          { key: 'Cache-Control', value: 'no-store' },
+        ],
+      },
+      {
         source: `/:page(${PRIVATE_PAGES}).html`,
         headers: [
           { key: 'X-Robots-Tag', value: 'noindex, nofollow' },

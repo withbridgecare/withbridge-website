@@ -23,7 +23,12 @@ const GROUPS: { title: string; desc: string; keys: string[] }[] = [
   {
     title: '심부름 기본 규칙',
     desc: '심부름 등록·완료 확정에 쓰이는 기준값입니다.',
-    keys: ['errand_min_fee', 'errand_fee_step', 'auto_confirm_hours'],
+    keys: ['errand_min_fee', 'errand_max_fee', 'errand_fee_step', 'errand_open_hours', 'auto_confirm_hours'],
+  },
+  {
+    title: '도배 방지 · 개인정보 보관',
+    desc: '한 회원이 올릴 수 있는 심부름 수와, 거래가 끝난 뒤 동·호수·공동현관 비밀번호를 지우기까지의 기간입니다.',
+    keys: ['errand_max_open_per_user', 'errand_max_daily_per_user', 'errand_private_retention_days'],
   },
 ];
 

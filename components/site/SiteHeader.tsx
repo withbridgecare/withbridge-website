@@ -14,13 +14,14 @@ import { DesktopAuthMenu, DrawerAuthMenu } from './AuthMenu';
 import { ROUTES, SITE } from '@/lib/config';
 
 const BANNER_ITEMS: { text: string; href: string; external?: boolean }[] = [
-  { text: '우리 동네 이웃에게 작은 심부름을 부탁해 보세요', href: ROUTES.home },
+  { text: '우리 동네 이웃에게 작은 심부름을 부탁해 보세요', href: ROUTES.errandNew },
   { text: '인천 지역부터 먼저 열어요 — 내 동네를 설정해 주세요', href: ROUTES.location },
   { text: '궁금한 점은 문의하기로 편하게 물어보세요', href: SITE.kakaoChannelUrl, external: true },
 ];
 
 const NAV_ITEMS = [
   { label: '홈', href: ROUTES.home },
+  { label: '주변 심부름', href: ROUTES.errands },
   { label: '내 동네', href: ROUTES.location },
   { label: '공지사항', href: ROUTES.notice },
 ];
@@ -108,7 +109,7 @@ export function SiteHeader() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerHidden, setDrawerHidden] = useState(true); // 닫힘 애니메이션(0.3s)이 끝난 뒤에만 완전히 숨김
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const ctaActive = pathname === ROUTES.location;
+  const ctaActive = pathname === ROUTES.errandNew;
 
   const openDrawer = () => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -193,23 +194,23 @@ export function SiteHeader() {
               <DesktopAuthMenu />
             </div>
             <a
-              href={ROUTES.location}
+              href={ROUTES.errandNew}
               className={ctaClass()}
-              onClick={(e) => goIfLoggedIn(e, ROUTES.location)}
+              onClick={(e) => goIfLoggedIn(e, ROUTES.errandNew)}
               style={{ flex: 'none', display: 'inline-block', padding: '10px 22px', backgroundColor: '#8FA482', color: '#ffffff', borderRadius: 9999, fontSize: 14.5, fontWeight: 700, textDecoration: 'none', boxShadow: '0 4px 14px rgba(143, 164, 130, 0.35)', transition: 'background-color 0.2s, transform 0.2s' }}
             >
-              내 동네 설정
+              심부름 요청
             </a>
           </div>
 
           {/* 모바일 전용 CTA */}
           <a
-            href={ROUTES.location}
+            href={ROUTES.errandNew}
             className={ctaClass('wb-mobile-cta')}
-            onClick={(e) => goIfLoggedIn(e, ROUTES.location)}
+            onClick={(e) => goIfLoggedIn(e, ROUTES.errandNew)}
             style={{ justifySelf: 'end', padding: '8px 16px', backgroundColor: '#8FA482', color: '#ffffff', borderRadius: 9999, fontSize: 13.5, fontWeight: 700, textDecoration: 'none', whiteSpace: 'nowrap' }}
           >
-            내 동네
+            요청하기
           </a>
         </div>
       </header>

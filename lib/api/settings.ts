@@ -14,6 +14,8 @@ export type PublicSettings = {
   safePaymentEnabled: boolean;
   errandMinFee: number;
   errandFeeStep: number;
+  errandMaxFee: number;
+  errandOpenHours: number;
   autoConfirmHours: number;
 };
 
@@ -24,6 +26,8 @@ export const FALLBACK_PUBLIC_SETTINGS: PublicSettings = {
   safePaymentEnabled: false,
   errandMinFee: 5000,
   errandFeeStep: 1000,
+  errandMaxFee: 300000,
+  errandOpenHours: 24,
   autoConfirmHours: 24,
 };
 
@@ -38,6 +42,8 @@ export async function getPublicSettings(client: WBSupabaseClient): Promise<Publi
     safePaymentEnabled: s.safe_payment_enabled === true,
     errandMinFee: num(s.errand_min_fee, FALLBACK_PUBLIC_SETTINGS.errandMinFee),
     errandFeeStep: num(s.errand_fee_step, FALLBACK_PUBLIC_SETTINGS.errandFeeStep),
+    errandMaxFee: num(s.errand_max_fee, FALLBACK_PUBLIC_SETTINGS.errandMaxFee),
+    errandOpenHours: num(s.errand_open_hours, FALLBACK_PUBLIC_SETTINGS.errandOpenHours),
     autoConfirmHours: num(s.auto_confirm_hours, FALLBACK_PUBLIC_SETTINGS.autoConfirmHours),
   };
 }

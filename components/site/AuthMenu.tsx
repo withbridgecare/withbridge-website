@@ -114,6 +114,7 @@ export function DesktopAuthMenu() {
                   <span aria-hidden="true"><UserIcon /></span>
                   <span>내 정보</span>
                 </a>
+                <a href={ROUTES.myErrands} className="wb-dd-subitem" role="menuitem">내 요청</a>
                 <a href={ROUTES.location} className="wb-dd-subitem" role="menuitem">내 동네 설정</a>
                 <a href={ROUTES.profileEdit} className="wb-dd-subitem" role="menuitem">내 정보 수정</a>
                 {m.isAdmin && (
@@ -183,6 +184,7 @@ export function DrawerAuthMenu() {
             <span aria-hidden="true"><UserIcon /></span>
             <span>내 정보</span>
           </a>
+          <a href={ROUTES.myErrands} className="wb-dd-subitem wb-drawer-link" style={{ padding: '7px 2px 7px 20px' }}>내 요청</a>
           <a href={ROUTES.location} className="wb-dd-subitem wb-drawer-link" style={{ padding: '7px 2px 7px 20px' }}>내 동네 설정</a>
           <a href={ROUTES.profileEdit} className="wb-dd-subitem wb-drawer-link" style={{ padding: '7px 2px 7px 20px' }}>내 정보 수정</a>
           {m.isAdmin && (

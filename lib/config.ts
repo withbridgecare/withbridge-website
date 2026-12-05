@@ -42,6 +42,9 @@ export const TERMS_VERSION = '2026-10-26';
 export const ROUTES = {
   home: '/',
   location: '/location',
+  errands: '/errands',
+  errandNew: '/errands/new',
+  myErrands: '/errands/mine',
   notice: '/notice',
   login: '/login',
   signup: '/signup',
@@ -52,6 +55,11 @@ export const ROUTES = {
   terms: '/terms',
   privacy: '/privacy',
 } as const;
+
+/** 심부름 상세 주소 */
+export const errandDetailPath = (id: string) => `/errands/${encodeURIComponent(id)}`;
+/** 동네 소개(빈 동네 공유) 주소 — 읍/면/동 코드 10자리 */
+export const neighborhoodPath = (regionCode: string) => `/n/${encodeURIComponent(regionCode)}`;
 
 /**
  * 로그인·결제 후 돌아올 주소. 웹은 현재 도메인 기준이고,

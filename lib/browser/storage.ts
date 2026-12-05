@@ -68,7 +68,8 @@ export function writePendingApplications(list: PendingApp[]) {
 const POST_LOGIN_REDIRECT_KEY = 'wb_post_login_redirect';
 /** 사이트 안의 '파일명' 또는 '파일명.html'(+쿼리)만 허용 — 외부 주소로 보내는 open redirect 방지 */
 export function isSafeLocalRedirect(target: unknown): target is string {
-  return typeof target === 'string' && /^[A-Za-z0-9_-]+(?:\.html)?(?:\?[^\s'"<>]*)?$/.test(target);
+  // 'location', 'errands/new?category=trash' 처럼 사이트 안 경로만(맨 앞 '/'·'//'·'..'·스킴 불가)
+  return typeof target === 'string' && /^[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+)*(?:\.html)?(?:\?[^\s'"<>]*)?$/.test(target);
 }
 export function rememberPostLoginRedirect(target: string) {
   if (!isSafeLocalRedirect(target)) return;

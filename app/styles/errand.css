@@ -326,3 +326,310 @@ body {
   color: #ffffff;
   font-size: 13px;
 }
+
+/* ── 단계 2: 심부름 ─────────────────────────────────────── */
+
+/* 퀵버튼 3종 */
+.er-quick {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.er-quick a {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+  border: 1px solid var(--er-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--er-ink);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+.er-quick a:hover {
+  border-color: var(--er-brand);
+  background: var(--er-brand-soft);
+}
+.er-quick-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--er-brand-soft);
+  color: var(--er-brand-strong);
+}
+.er-quick-label {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+.er-quick-fee {
+  font-size: 13.5px;
+  color: var(--er-ink-sub);
+}
+@media (max-width: 520px) {
+  .er-quick {
+    grid-template-columns: 1fr;
+  }
+  .er-quick a {
+    flex-direction: row;
+    align-items: center;
+  }
+  .er-quick-fee {
+    margin-left: auto;
+    white-space: nowrap;
+  }
+}
+
+/* 심부름 목록 한 줄 */
+.er-errands {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.er-errand {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--er-line);
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--er-ink);
+  text-decoration: none;
+}
+.er-errand:hover {
+  border-color: var(--er-brand);
+}
+.er-errand-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  background: var(--er-brand-soft);
+  color: var(--er-brand-strong);
+}
+.er-errand-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.er-errand-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.er-errand-cat {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--er-brand-strong);
+}
+.er-errand-desc {
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.er-errand-meta {
+  font-size: 13px;
+  color: var(--er-ink-faint);
+}
+.er-errand-fee {
+  flex: none;
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.er-status {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f1f2f4;
+  color: var(--er-ink-sub);
+}
+.er-status.is-open {
+  background: var(--er-brand-soft);
+  color: var(--er-brand-strong);
+}
+.er-status.is-mine {
+  background: #eef3fb;
+  color: #3b5b8c;
+}
+.er-status.is-far {
+  background: #fdf5e8;
+  color: #9a6a1c;
+}
+
+/* 요청서 */
+.er-form-section {
+  margin-top: 22px;
+}
+.er-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 12px 14px;
+  border: 1px solid var(--er-line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 15.5px;
+  line-height: 1.6;
+  resize: vertical;
+  background: #ffffff;
+}
+.er-textarea:focus {
+  outline: none;
+  border-color: var(--er-brand);
+  box-shadow: 0 0 0 3px var(--er-brand-soft);
+}
+.er-counter {
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--er-ink-faint);
+  text-align: right;
+}
+.er-fee {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.er-fee output {
+  min-width: 120px;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+}
+.er-fee button {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid var(--er-line);
+  background: #ffffff;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+}
+.er-fee button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.er-lock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--er-brand-strong);
+}
+.er-prohibited {
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #fdf5f4;
+  border: 1px solid #f3dcd9;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.er-prohibited strong {
+  color: var(--er-danger);
+}
+.er-prohibited ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+.er-pay {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.er-pay label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--er-line);
+  border-radius: 10px;
+  font-size: 15px;
+}
+.er-pay label.is-disabled {
+  color: var(--er-ink-faint);
+  background: #f7f7f8;
+}
+
+/* 상세 */
+.er-detail-fee {
+  font-size: 26px;
+  font-weight: 800;
+  margin: 4px 0 0;
+}
+.er-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 10px 12px;
+  font-size: 15px;
+}
+.er-dl dt {
+  color: var(--er-ink-faint);
+}
+.er-dl dd {
+  margin: 0;
+  word-break: keep-all;
+}
+.er-masked {
+  color: var(--er-ink-faint);
+}
+
+/* 빈 동네 */
+.er-empty {
+  text-align: center;
+  padding: 28px 20px;
+}
+.er-empty .er-card-desc {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 440px;
+}
+.er-share {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.er-stat {
+  display: flex;
+  justify-content: center;
+  gap: 28px;
+  margin: 8px 0 20px;
+}
+.er-stat div {
+  display: flex;
+  flex-direction: column;
+}
+.er-stat b {
+  font-size: 24px;
+  font-weight: 800;
+}
+.er-stat span {
+  font-size: 13px;
+  color: var(--er-ink-faint);
+}
+.er-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
