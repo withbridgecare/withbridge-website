@@ -40,8 +40,8 @@
 - [ ] Authentication → Providers → **Kakao** 사용 중이고 키가 맞는지
 
 **카카오 디벨로퍼스** (내 애플리케이션 → 플랫폼 → Web)
-- [ ] 사이트 도메인에 운영 도메인 + Vercel 미리보기 도메인 등록 — 메인 **'서비스 지역' 지도**(JS 키 `d4e5f004…`)가 이 등록이 없으면 안 뜸
-- [ ] REST API 키(`4e94e702…`, 신청서 주소→좌표·장소 검색)도 같은 앱이면 도메인 제한 확인 — 이 키는 브라우저에 노출되므로 **도메인 제한 권장**
+- [ ] 카카오 지도 JS 키는 환경 변수 `KAKAO_MAP_APP_KEY` 로 받습니다(2026-12, 코드에서 제거). 플랫폼 > Web 사이트 도메인에 운영·미리보기·`http://localhost:5500` 만 등록돼 있는지 확인
+- [ ] REST API 키는 브라우저 코드에서 제거됨(2026-12). git 기록에 남아 있으므로 **재발급(교체)** 하고, 다시 쓸 때는 Edge Function Secret `KAKAO_REST_API_KEY` 로만
 
 **PortOne (포트원) V2** — Store ID/Channel Key는 Supabase Edge Function Secrets에서 관리합니다. `PORTONE_CHANNEL_KEY`가 테스트/실결제 모드를 결정합니다.
 - [ ] 콘솔의 웹훅 주소가 `https://<Supabase 프로젝트>.supabase.co/functions/v1/portone-webhook` 인지 (Next.js 전환과 무관하지만 결제 확정에 필수)

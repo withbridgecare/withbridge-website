@@ -13,12 +13,11 @@ export const SITE = {
   phoneHours: '평일 08:00 ~ 18:00 (주말/공휴일 휴무)',
   email: 'withbridge.care@outlook.kr',
   /**
-   * 카카오 지도 JavaScript 키 (브라우저에 공개되는 키). 카카오 디벨로퍼스 > 플랫폼 > Web 에
-   * 배포 도메인이 등록돼 있어야 지도가 표시됩니다 — Vercel 미리보기 주소에서는 안 보일 수 있습니다.
+   * 카카오 지도 JavaScript 키 (브라우저에 공개되는 키 — 카카오 디벨로퍼스 > 플랫폼 > Web 에 등록한 도메인에서만 동작).
+   * 개발/운영 앱을 나눌 수 있도록 환경 변수 KAKAO_MAP_APP_KEY 로 받습니다(next.config.ts 가 NEXT_PUBLIC_ 으로 넘김). 비어 있으면 지도 기능을 끕니다.
+   * 카카오 REST API 키는 서버 키이므로 여기(브라우저 코드)에 두지 않습니다 — 필요하면 Edge Function Secret 으로.
    */
-  kakaoMapAppKey: 'd4e5f004fe7750dd67ce15da3863f06c',
-  /** 카카오 로컬 REST 키 (주소→좌표, 장소 검색). 예전부터 브라우저에서 직접 쓰던 키 — 카카오 콘솔에서 도메인 제한 권장 */
-  kakaoRestApiKey: '4e94e702177afc63f2f05c3abfffdf3c',
+  kakaoMapAppKey: process.env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY || '',
   /** 신청 오류 시 안내하는 예비 신청서(구글폼) */
   fallbackFormUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfgRiyXruggtZuztlkBsgHGt9akDqo5zZpr0gnf-bUsLGsIGw/viewform',
 } as const;
