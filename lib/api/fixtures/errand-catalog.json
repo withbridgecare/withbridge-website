@@ -1,0 +1,500 @@
+[
+  {
+    "code": "delivery",
+    "icon": "shopping-bag",
+    "items": [
+      {
+        "code": "conv_pickup",
+        "label": "편의점·마트 픽업",
+        "is_custom": false,
+        "default_fee": 6000,
+        "description": "가까운 편의점·마트에서 물건을 사거나 받아 문 앞까지 전해 드려요.",
+        "indoor_mode": "none",
+        "is_featured": true,
+        "short_label": "편의점·마트",
+        "condition_schema": [
+          {
+            "key": "store",
+            "max": 40,
+            "type": "text",
+            "label": "가게",
+            "required": true,
+            "placeholder": "예) 구월동 GS25, 홈플러스 익스프레스"
+          },
+          {
+            "key": "amount",
+            "type": "select",
+            "label": "물건 양",
+            "options": ["1~3개", "4~10개", "10개 이상"],
+            "required": true
+          },
+          {
+            "key": "weight",
+            "type": "select",
+            "label": "무게",
+            "options": ["가벼움(5kg 미만)", "보통(5~10kg)", "무거움(10kg 이상)"],
+            "required": true
+          },
+          {
+            "key": "goods_price",
+            "max": 200000,
+            "min": 0,
+            "type": "number",
+            "unit": "원",
+            "label": "예상 물건값"
+          }
+        ],
+        "involves_purchase": true
+      },
+      {
+        "code": "shop_pickup",
+        "label": "약국·동네 상가 픽업",
+        "is_custom": false,
+        "default_fee": 6000,
+        "description": "약국·세탁소·동네 가게에서 맡겨 둔 물건을 받아 와요.",
+        "indoor_mode": "none",
+        "is_featured": false,
+        "short_label": "약국·상가",
+        "condition_schema": [
+          {
+            "key": "store",
+            "max": 40,
+            "type": "text",
+            "label": "가게",
+            "required": true,
+            "placeholder": "예) ○○약국, △△세탁소"
+          },
+          {
+            "key": "paid",
+            "type": "select",
+            "label": "결제",
+            "options": ["이미 결제함", "현장 결제 필요"],
+            "required": true
+          },
+          {
+            "key": "goods_price",
+            "max": 200000,
+            "min": 0,
+            "type": "number",
+            "unit": "원",
+            "label": "예상 물건값"
+          }
+        ],
+        "involves_purchase": true
+      },
+      {
+        "code": "food_pickup",
+        "label": "카페·음식 픽업",
+        "is_custom": false,
+        "default_fee": 6000,
+        "description": "주문해 둔 커피·음식을 받아 와요.",
+        "indoor_mode": "none",
+        "is_featured": false,
+        "short_label": "카페·음식",
+        "condition_schema": [
+          {
+            "key": "store",
+            "max": 40,
+            "type": "text",
+            "label": "가게",
+            "required": true,
+            "placeholder": "예) ○○카페 구월점"
+          },
+          {
+            "key": "paid",
+            "type": "select",
+            "label": "결제",
+            "options": ["앱으로 미리 결제함", "현장 결제 필요"],
+            "required": true
+          },
+          {
+            "key": "keep_warm",
+            "type": "boolean",
+            "label": "식기 전에 빨리"
+          }
+        ],
+        "involves_purchase": true
+      },
+      {
+        "code": "parcel",
+        "label": "우편·택배·반택 접수/수령",
+        "is_custom": false,
+        "default_fee": 6000,
+        "description": "우체국·편의점 택배·반값택배를 대신 보내거나 받아 와요.",
+        "indoor_mode": "none",
+        "is_featured": false,
+        "short_label": "우편·택배",
+        "condition_schema": [
+          {
+            "key": "task",
+            "type": "select",
+            "label": "할 일",
+            "options": ["접수(보내기)", "수령(받아 오기)"],
+            "required": true
+          },
+          {
+            "key": "place",
+            "max": 40,
+            "type": "text",
+            "label": "장소",
+            "required": true,
+            "placeholder": "예) 구월우체국, GS25 반값택배"
+          },
+          {
+            "key": "size",
+            "type": "select",
+            "label": "크기",
+            "options": ["소형(신발 상자 이하)", "중형", "대형(우체국 5호 이상)"],
+            "required": true
+          }
+        ],
+        "involves_purchase": true
+      },
+      {
+        "code": "short_delivery",
+        "label": "단거리 물품 전달",
+        "is_custom": false,
+        "default_fee": 7000,
+        "description": "가까운 곳에 물건을 전해 드려요(현금·귀중품 제외).",
+        "indoor_mode": "none",
+        "is_featured": false,
+        "short_label": "물품 전달",
+        "condition_schema": [
+          {
+            "key": "item",
+            "max": 40,
+            "type": "text",
+            "label": "전달할 물건",
+            "required": true,
+            "placeholder": "예) 서류 봉투, 빌린 책"
+          },
+          {
+            "key": "distance",
+            "type": "select",
+            "label": "거리",
+            "options": ["1km 이내", "1~2km", "2~3km"],
+            "required": true
+          },
+          {
+            "key": "weight",
+            "type": "select",
+            "label": "무게",
+            "options": ["가벼움(5kg 미만)", "보통(5~10kg)", "무거움(10kg 이상)"],
+            "required": true
+          }
+        ],
+        "involves_purchase": false
+      }
+    ],
+    "label": "배달·퀵",
+    "description": "가까운 가게·카페·우체국에서 받아 오거나 물건을 전해 드려요.",
+    "short_label": "배달·퀵"
+  },
+  {
+    "code": "cleaning",
+    "icon": "recycle",
+    "items": [
+      {
+        "code": "trash_out",
+        "label": "문 앞 분리수거 & 음식물 배출",
+        "is_custom": false,
+        "default_fee": 5000,
+        "description": "문 앞에 내놓은 재활용·음식물 쓰레기를 지정된 곳에 버려 드려요.",
+        "indoor_mode": "none",
+        "is_featured": true,
+        "short_label": "분리수거",
+        "condition_schema": [
+          {
+            "key": "bags",
+            "type": "select",
+            "label": "양",
+            "options": ["1~2봉투", "3~4봉투", "5봉투 이상"],
+            "required": true
+          },
+          {
+            "key": "food_waste",
+            "type": "boolean",
+            "label": "음식물 쓰레기 포함"
+          }
+        ],
+        "involves_purchase": false
+      },
+      {
+        "code": "room_cleaning",
+        "label": "방·원룸 간단 청소",
+        "is_custom": false,
+        "default_fee": 15000,
+        "description": "청소기·걸레질 같은 간단한 청소를 도와 드려요.",
+        "indoor_mode": "required",
+        "is_featured": false,
+        "short_label": "간단 청소",
+        "condition_schema": [
+          {
+            "key": "size",
+            "type": "select",
+            "label": "공간",
+            "options": ["원룸", "방 1개", "방 2개 이상"],
+            "required": true
+          },
+          {
+            "key": "duration",
+            "type": "select",
+            "label": "예상 시간",
+            "options": ["30분", "1시간", "2시간"],
+            "required": true
+          },
+          {
+            "key": "tools",
+            "type": "select",
+            "label": "청소 도구",
+            "options": ["집에 있음", "헬퍼가 준비"],
+            "required": true
+          }
+        ],
+        "involves_purchase": false
+      },
+      {
+        "code": "tidy",
+        "label": "정리 정돈",
+        "is_custom": false,
+        "default_fee": 12000,
+        "description": "옷장·책상·현관 같은 곳을 함께 정리해 드려요.",
+        "indoor_mode": "required",
+        "is_featured": false,
+        "short_label": "정리 정돈",
+        "condition_schema": [
+          {
+            "key": "area",
+            "max": 40,
+            "type": "text",
+            "label": "정리할 곳",
+            "required": true,
+            "placeholder": "예) 옷장, 신발장"
+          },
+          {
+            "key": "duration",
+            "type": "select",
+            "label": "예상 시간",
+            "options": ["30분", "1시간", "2시간"],
+            "required": true
+          }
+        ],
+        "involves_purchase": false
+      },
+      {
+        "code": "dishes",
+        "label": "설거지·주방 간단 정리",
+        "is_custom": false,
+        "default_fee": 10000,
+        "description": "설거지와 싱크대 주변 정리를 도와 드려요.",
+        "indoor_mode": "required",
+        "is_featured": false,
+        "short_label": "설거지",
+        "condition_schema": [
+          {
+            "key": "amount",
+            "type": "select",
+            "label": "양",
+            "options": ["1~2인 한 끼", "하루치", "그 이상"],
+            "required": true
+          }
+        ],
+        "involves_purchase": false
+      }
+    ],
+    "label": "청소·분리수거",
+    "description": "분리수거, 간단한 청소와 정리를 도와 드려요.",
+    "short_label": "청소·분리수거"
+  },
+  {
+    "code": "moving",
+    "icon": "package",
+    "items": [
+      {
+        "code": "heavy_carry",
+        "label": "무거운 짐·박스 운반",
+        "is_custom": false,
+        "default_fee": 15000,
+        "description": "생수·택배 상자 같은 무거운 짐을 옮기거나 빈 박스를 정리해 드려요.",
+        "indoor_mode": "optional",
+        "is_featured": true,
+        "short_label": "짐 운반",
+        "condition_schema": [
+          {
+            "key": "weight",
+            "type": "select",
+            "label": "무게",
+            "options": ["10kg 미만", "10~20kg", "20kg 이상"],
+            "required": true
+          },
+          {
+            "key": "count",
+            "type": "select",
+            "label": "개수",
+            "options": ["1~3개", "4~10개", "10개 이상"],
+            "required": true
+          },
+          {
+            "key": "stairs",
+            "type": "select",
+            "label": "동선",
+            "options": ["같은 층", "엘리베이터 있음", "계단 1~3층", "계단 4층 이상"],
+            "required": true
+          }
+        ],
+        "involves_purchase": false
+      },
+      {
+        "code": "furniture_move",
+        "label": "가구·물건 자리 이동 보조",
+        "is_custom": false,
+        "default_fee": 15000,
+        "description": "혼자 옮기기 힘든 가구·물건을 함께 옮겨 드려요.",
+        "indoor_mode": "required",
+        "is_featured": false,
+        "short_label": "자리 이동",
+        "condition_schema": [
+          {
+            "key": "item",
+            "max": 40,
+            "type": "text",
+            "label": "옮길 물건",
+            "required": true,
+            "placeholder": "예) 3단 서랍장, 소파 위치"
+          },
+          {
+            "key": "weight",
+            "type": "select",
+            "label": "무게",
+            "options": ["혼자 들 수 있음", "둘이 들어야 함"],
+            "required": true
+          }
+        ],
+        "involves_purchase": false
+      },
+      {
+        "code": "small_fix",
+        "label": "전구·건전지 등 간단 생활용품 교체 보조",
+        "is_custom": false,
+        "default_fee": 8000,
+        "description": "전구·건전지·필터 같은 소모품 교체를 도와 드려요(전기 공사 제외).",
+        "indoor_mode": "required",
+        "is_featured": false,
+        "short_label": "간단 교체",
+        "condition_schema": [
+          {
+            "key": "target",
+            "max": 40,
+            "type": "text",
+            "label": "교체할 것",
+            "required": true,
+            "placeholder": "예) 거실 전구, 화재경보기 건전지"
+          },
+          {
+            "key": "parts",
+            "type": "select",
+            "label": "부품",
+            "options": ["집에 있음", "헬퍼가 사 오기"],
+            "required": true
+          },
+          {
+            "key": "ladder",
+            "type": "select",
+            "label": "사다리",
+            "options": ["필요 없음", "집에 있음", "헬퍼가 준비"],
+            "required": true
+          }
+        ],
+        "involves_purchase": true
+      }
+    ],
+    "label": "운반·생활보조",
+    "description": "무거운 짐 운반, 물건 옮기기, 간단한 교체를 도와 드려요.",
+    "short_label": "운반·생활보조"
+  },
+  {
+    "code": "proxy",
+    "icon": "clock",
+    "items": [
+      {
+        "code": "queue",
+        "label": "줄 서기·현장 대기",
+        "is_custom": false,
+        "default_fee": 10000,
+        "description": "가게·민원 창구 앞에서 대신 줄을 서거나 기다려 드려요.",
+        "indoor_mode": "none",
+        "is_featured": false,
+        "short_label": "줄 서기",
+        "condition_schema": [
+          {
+            "key": "place",
+            "max": 40,
+            "type": "text",
+            "label": "장소",
+            "required": true,
+            "placeholder": "예) ○○베이커리 앞"
+          },
+          {
+            "key": "duration",
+            "type": "select",
+            "label": "예상 시간",
+            "options": ["30분 이내", "1시간", "2시간", "2시간 이상"],
+            "required": true
+          }
+        ],
+        "involves_purchase": false
+      },
+      {
+        "code": "pet_plant",
+        "label": "반려동물·화분 간단 돌봄 보조",
+        "is_custom": false,
+        "default_fee": 8000,
+        "description": "밥·물 챙기기, 짧은 산책, 화분 물 주기를 도와 드려요(차량 이동 제외).",
+        "indoor_mode": "optional",
+        "is_featured": false,
+        "short_label": "반려동물·화분",
+        "condition_schema": [
+          {
+            "key": "task",
+            "type": "select",
+            "label": "할 일",
+            "options": ["반려동물 밥·물 챙기기", "반려동물 짧은 산책", "화분 물 주기"],
+            "required": true
+          },
+          {
+            "key": "count",
+            "max": 20,
+            "type": "text",
+            "label": "마리·개수",
+            "placeholder": "예) 강아지 1마리"
+          }
+        ],
+        "involves_purchase": false
+      }
+    ],
+    "label": "대행·돌봄보조",
+    "description": "줄 서기, 반려동물·화분 돌봄을 잠깐 대신해 드려요.",
+    "short_label": "대행·돌봄보조"
+  },
+  {
+    "code": "other",
+    "icon": "pencil",
+    "items": [
+      {
+        "code": "custom",
+        "label": "기타(직접 입력)",
+        "is_custom": true,
+        "default_fee": 5000,
+        "description": "목록에 없는 동네 심부름을 직접 적어 주세요.",
+        "indoor_mode": "optional",
+        "is_featured": false,
+        "short_label": "직접 입력",
+        "condition_schema": [],
+        "involves_purchase": false
+      }
+    ],
+    "label": "기타(직접 입력)",
+    "description": "목록에 없는 심부름을 직접 적어 주세요.",
+    "short_label": "기타"
+  }
+]

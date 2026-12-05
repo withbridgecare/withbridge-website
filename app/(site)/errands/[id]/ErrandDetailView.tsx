@@ -26,12 +26,13 @@ import { ROUTES } from '@/lib/config';
 import { INDOOR_PRESENCE_NOTICE, PURCHASE_SETTLEMENT_NOTICE } from '@/lib/legal';
 import { ErrandIcon } from '@/components/errands/ErrandIcon';
 import { useSignedIn } from '@/components/errands/useSignedIn';
+import { OfflinePreviewNotice } from '@/components/errands/OfflinePreviewNotice';
 import { MediationDisclaimer } from '@/components/site/MediationDisclaimer';
 
 const LOCK = '🔒 매칭 후 공개';
 
 export function ErrandDetailView({ id }: { id: string }) {
-  const { user } = useSignedIn('errands/' + id);
+  const { user, offline } = useSignedIn('errands/' + id);
   const [detail, setDetail] = useState<ErrandDetail | null>(null);
   const [error, setError] = useState('');
   const [priv, setPriv] = useState<ErrandPrivate | null>(null);
@@ -54,6 +55,7 @@ export function ErrandDetailView({ id }: { id: string }) {
       });
   }, [user, id]);
 
+  if (offline) return <OfflinePreviewNotice what="심부름 상세" />;
   if (error) {
     return (
       <section className="er-card">

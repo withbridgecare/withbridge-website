@@ -244,6 +244,12 @@ body {
   background: var(--er-brand-soft);
   color: var(--er-brand-strong);
 }
+/* 로컬 미리보기 모드(Supabase 연결 정보 없음) 안내 */
+.er-banner.is-info {
+  background: #fff7e6;
+  color: #7a4b00;
+  border: 1px solid #f3d9a4;
+}
 .er-check {
   display: flex;
   gap: 10px;

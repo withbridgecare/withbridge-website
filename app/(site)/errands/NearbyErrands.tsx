@@ -22,11 +22,12 @@ import { ROUTES } from '@/lib/config';
 import { ErrandCard } from '@/components/errands/ErrandCard';
 import { ShareNeighborhood } from '@/components/errands/ShareNeighborhood';
 import { useSignedIn } from '@/components/errands/useSignedIn';
+import { OfflinePreviewNotice } from '@/components/errands/OfflinePreviewNotice';
 
 type Base = { location: MyLocation | null; categories: ErrandCategory[]; summary: NeighborSummary | null };
 
 export function NearbyErrands() {
-  const { user } = useSignedIn('errands');
+  const { user, offline } = useSignedIn('errands');
   const [base, setBase] = useState<Base | null>(null);
   const [radius, setRadius] = useState<number | null>(null);
   const [category, setCategory] = useState<string | null>(null);
@@ -62,6 +63,7 @@ export function NearbyErrands() {
       });
   }, [base, radius, category, key]);
 
+  if (offline) return <OfflinePreviewNotice what="주변 심부름 목록" />;
   if (error) return <div className="er-banner is-error">{error}</div>;
   if (!base) return <p className="er-note">불러오는 중…</p>;
 

@@ -4,7 +4,7 @@
  * 공지사항 검색·카테고리 탭·펼침 목록 (예전 notice.html 의 인라인 <script> 를 React 로 옮김)
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { getSupabase } from '@/lib/supabase/client';
+import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import {
   listPublishedNotices,
   NOTICE_BADGE_LABEL,
@@ -82,7 +82,7 @@ export function NoticeBoard() {
     listPublishedNotices(getSupabase())
       .then(setNotices)
       .catch((e) => {
-        console.error('[notice] 공지사항 불러오기 실패:', e);
+        if (isSupabaseConfigured()) console.error('[notice] 공지사항 불러오기 실패:', e);
         setFailed(true);
       });
   }, []);

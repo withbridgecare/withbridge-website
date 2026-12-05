@@ -7,7 +7,8 @@
  *
  * 금액·한도·시간 검증은 서버(create_errand)가 합니다. 화면 검사는 안내용입니다.
  */
-import type { WBSupabaseClient } from '@/lib/supabase/client';
+import { isSupabaseConfigured, type WBSupabaseClient } from '@/lib/supabase/client';
+import catalogFixture from '@/lib/api/fixtures/errand-catalog.json';
 
 /** 핵심 조건 입력 양식 한 칸 (errand_items.condition_schema) */
 export type ConditionField =
@@ -140,8 +141,14 @@ function toSummary(r: Row): ErrandSummary {
 
 /** 대분류와 세부 항목(조건 양식 포함) — 누구나 */
 export async function listErrandCatalog(client: WBSupabaseClient): Promise<ErrandCategory[]> {
+  // 로컬 미리보기 모드(Supabase 연결 정보 없음): DB 에서 뽑아 둔 사본으로 화면만 그립니다(npm run db:types 가 갱신).
+  if (!isSupabaseConfigured()) return parseCatalog(catalogFixture as unknown);
   const { data, error } = await client.rpc('list_errand_catalog');
   if (error) throw error;
+  return parseCatalog(data);
+}
+
+function parseCatalog(data: unknown): ErrandCategory[] {
   return (Array.isArray(data) ? (data as Row[]) : []).map((c) => ({
     code: str(c.code),
     label: str(c.label),
@@ -352,6 +359,7 @@ export function formatTimeAgo(iso: string, now: Date = new Date()): string {
 export function errandErrorMessage(error: unknown): string {
   const msg = error instanceof Error ? error.message : String((error as { message?: string })?.message ?? error);
   const after = (code: string) => msg.split(`${code}:`)[1]?.trim();
+  if (msg.includes('OFFLINE')) return '로컬 미리보기 모드라 저장·조회가 꺼져 있어요. Supabase 연결 정보를 넣으면 쓸 수 있어요.';
   if (msg.includes('PHONE_REQUIRED')) return '연락받을 휴대폰 번호를 먼저 등록해 주세요.';
   if (msg.includes('NO_LOCATION')) return '내 동네를 먼저 설정해 주세요.';
   if (msg.includes('PROHIBITED_ACK_REQUIRED')) return '금지 품목 안내를 확인하고 체크해 주세요.';

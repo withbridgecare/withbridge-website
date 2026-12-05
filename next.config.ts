@@ -75,6 +75,12 @@ const securityHeaders = [
 // 검색엔진에 노출하지 않고 캐시하지 않는 개인/관리자 페이지
 const PRIVATE_PAGES = 'admin|admin-logs|super-admin|profile-edit|location';
 
+// Vercel 운영 배포에서 Supabase 연결 정보가 빠지면 '미리보기 모드' 사이트가 그대로 배포되지 않도록 빌드를 멈춥니다.
+// (로컬·Preview 에서는 값이 없어도 화면만 볼 수 있게 lib/supabase/client.ts 가 미리보기 모드로 엽니다.)
+if (process.env.VERCEL_ENV === 'production' && !(process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL)) {
+  throw new Error('[next.config] 운영 배포에 SUPABASE_URL / SUPABASE_ANON_KEY 환경 변수가 없습니다.');
+}
+
 const nextConfig: NextConfig = {
   // Vercel 에는 SUPABASE_URL / SUPABASE_ANON_KEY 이름으로 이미 등록돼 있으므로,
   // 같은 값을 Next.js 브라우저 코드용 이름(NEXT_PUBLIC_*)으로도 넘겨 줍니다. (환경 변수를 두 번 등록할 필요 없음)

@@ -45,4 +45,4 @@ jobs:
       - name: DB 테스트 (pgTAP)
         run: npx supabase test db
       - name: 타입 파일이 스키마와 같은지 확인
-        run: npm run db:types && git diff --exit-code lib/types/database.ts
+        run: npm run db:types && git diff --exit-code lib/types/database.ts lib/api/fixtures/errand-catalog.json

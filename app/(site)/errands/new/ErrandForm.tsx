@@ -10,7 +10,7 @@
  *  - 공개 칸(조건·요청사항·근처 장소)과 비공개 칸(동·호수·공동현관·메모)은 서버에서 다른 테이블에 저장됩니다.
  */
 import { useEffect, useMemo, useState } from 'react';
-import { getSupabase } from '@/lib/supabase/client';
+import { getSupabase, OFFLINE_MESSAGE } from '@/lib/supabase/client';
 import {
   createErrand,
   errandErrorMessage,
@@ -42,6 +42,8 @@ type Loaded = {
   settings: PublicSettings;
   location: MyLocation | null;
   hasPhone: boolean;
+  /** 로컬 미리보기 모드: Supabase 연결 정보가 없어 화면만 그려 봅니다(등록 안 됨) */
+  preview: boolean;
   minDesired: string;
   maxDesired: string;
 };
@@ -56,7 +58,7 @@ const hint = (text: string) => <span style={{ fontWeight: 400, color: 'var(--er-
 
 export function ErrandForm() {
   const [returnTo] = useState(() => (typeof window === 'undefined' ? 'errands/new' : 'errands/new' + window.location.search));
-  const { checking, user } = useSignedIn(returnTo);
+  const { checking, user, offline } = useSignedIn(returnTo);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [loadError, setLoadError] = useState('');
 
@@ -85,15 +87,15 @@ export function ErrandForm() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!user) return;
+    if (!user && !offline) return;
     const client = getSupabase();
     (async () => {
       try {
         const [catalog, settings, location, profile] = await Promise.all([
           listErrandCatalog(client),
-          getPublicSettings(client).catch(() => FALLBACK_PUBLIC_SETTINGS),
-          getMyLocation(client),
-          getMyProfile(client, user.id),
+          offline ? FALLBACK_PUBLIC_SETTINGS : getPublicSettings(client).catch(() => FALLBACK_PUBLIC_SETTINGS),
+          user ? getMyLocation(client) : null,
+          user ? getMyProfile(client, user.id) : null,
         ]);
         const now = Date.now();
         setLoaded({
@@ -101,6 +103,7 @@ export function ErrandForm() {
           settings,
           location,
           hasPhone: !!profile?.phone,
+          preview: offline,
           minDesired: toLocalInput(new Date(now + 35 * 60 * 1000)),
           maxDesired: toLocalInput(new Date(now + 7 * 24 * 60 * 60 * 1000 - 60 * 1000)),
         });
@@ -123,7 +126,7 @@ export function ErrandForm() {
         setLoadError('요청서를 불러오지 못했어요. 새로고침해 주세요.');
       }
     })();
-  }, [user]);
+  }, [user, offline]);
 
   const group = useMemo(() => loaded?.catalog.find((g) => g.code === groupCode) ?? null, [loaded, groupCode]);
   const item = useMemo(() => group?.items.find((i) => i.code === itemCode) ?? null, [group, itemCode]);
@@ -132,7 +135,7 @@ export function ErrandForm() {
   if (loadError) return <div className="er-banner is-error">{loadError}</div>;
   if (!loaded) return null;
 
-  if (!loaded.location?.regionCode) {
+  if (!loaded.preview && !loaded.location?.regionCode) {
     return (
       <section className="er-card">
         <h2 className="er-card-title">먼저 내 동네를 설정해 주세요</h2>
@@ -143,7 +146,7 @@ export function ErrandForm() {
       </section>
     );
   }
-  if (!loaded.hasPhone) {
+  if (!loaded.preview && !loaded.hasPhone) {
     return (
       <section className="er-card">
         <h2 className="er-card-title">연락받을 휴대폰 번호가 필요해요</h2>
@@ -223,6 +226,7 @@ export function ErrandForm() {
     if (item.isCustom && desc.length < 5) return setError('직접 입력 심부름은 할 일을 5자 이상 적어 주세요.');
     if (timeType === 'scheduled' && !desiredAt) return setError('희망 시각을 골라 주세요.');
     if (!ack) return setError('금지 품목 안내를 확인하고 체크해 주세요.');
+    if (loaded?.preview) return setError('로컬 미리보기 모드라 실제로 등록되지는 않아요. 입력 확인까지는 모두 통과했어요.');
     setSubmitting(true);
     try {
       const id = await createErrand(getSupabase(), {
@@ -253,6 +257,11 @@ export function ErrandForm() {
 
   return (
     <form onSubmit={submit} noValidate>
+      {loaded.preview && (
+        <p className="er-banner is-info" data-offline-preview role="status" style={{ marginTop: 0 }}>
+          {OFFLINE_MESSAGE} 요청서 화면과 입력 확인만 해 볼 수 있어요.
+        </p>
+      )}
       <ol className="er-stepper" aria-label="요청 단계">
         {STEPS.map((label, i) => (
           <li key={label} className={i === step ? 'is-current' : i < step ? 'is-done' : ''} aria-current={i === step ? 'step' : undefined}>

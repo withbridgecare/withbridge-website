@@ -25,6 +25,7 @@
 - 중개자 고지문·금지 품목 문구는 `lib/legal.ts` 한 곳에서.
 
 ## 명령어
+- Supabase 연결 정보(SUPABASE_URL / SUPABASE_ANON_KEY)가 없으면 **로컬 미리보기 모드**로 열립니다: 화면과 4단계 요청서는 그려지지만 로그인·저장은 꺼짐(`lib/supabase/client.ts`). 요청서 카탈로그는 `lib/api/fixtures/errand-catalog.json` 사본을 쓰며 `npm run db:types` 가 함께 갱신합니다(CI 가 차이 검사). Vercel 운영 배포에서는 값이 없으면 빌드가 멈춥니다.
 - `npm run dev` (http://localhost:5500) · `npm run lint` · `npm run typecheck` · `npm run build` / `npm start`
 - `npm run db:test` (pgTAP) · `npm run db:types` (`lib/types/database.ts` 재생성) — 둘 다 로컬 Supabase 가 떠 있어야 함 · `npm run db:push:dev` (연결된 개발 프로젝트에 반영, 운영 ref 거부)
 - **운영 Supabase 프로젝트(`layvjisfeivkzowopkco`)에는 이 브랜치의 마이그레이션을 적용하지 마세요.** 개발은 로컬 또는 별도 개발 프로젝트에서만.

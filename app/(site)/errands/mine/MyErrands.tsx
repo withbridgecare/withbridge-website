@@ -6,9 +6,10 @@ import { errandErrorMessage, listMyErrands, type ErrandSummary } from '@/lib/api
 import { ROUTES } from '@/lib/config';
 import { ErrandCard } from '@/components/errands/ErrandCard';
 import { useSignedIn } from '@/components/errands/useSignedIn';
+import { OfflinePreviewNotice } from '@/components/errands/OfflinePreviewNotice';
 
 export function MyErrands() {
-  const { user } = useSignedIn('errands/mine');
+  const { user, offline } = useSignedIn('errands/mine');
   const [list, setList] = useState<ErrandSummary[] | null>(null);
   const [error, setError] = useState('');
 
@@ -22,6 +23,7 @@ export function MyErrands() {
       });
   }, [user]);
 
+  if (offline) return <OfflinePreviewNotice what="내 요청 목록" />;
   if (error) return <div className="er-banner is-error">{error}</div>;
   if (!list) return <p className="er-note">불러오는 중…</p>;
 
