@@ -72,6 +72,168 @@ export type Database = {
           },
         ];
       };
+      errand_categories: {
+        Row: {
+          code: string;
+          default_fee: number;
+          description: string;
+          icon: string;
+          is_active: boolean;
+          label: string;
+          short_label: string;
+          sort_order: number;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          default_fee: number;
+          description?: string;
+          icon?: string;
+          is_active?: boolean;
+          label: string;
+          short_label: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Update: {
+          code?: string;
+          default_fee?: number;
+          description?: string;
+          icon?: string;
+          is_active?: boolean;
+          label?: string;
+          short_label?: string;
+          sort_order?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      errand_private: {
+        Row: {
+          address_detail: string | null;
+          entrance_code_enc: string | null;
+          errand_id: string;
+          exact_location: unknown;
+          private_note: string | null;
+          purged_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address_detail?: string | null;
+          entrance_code_enc?: string | null;
+          errand_id: string;
+          exact_location?: unknown;
+          private_note?: string | null;
+          purged_at?: string | null;
+        };
+        Update: {
+          address_detail?: string | null;
+          entrance_code_enc?: string | null;
+          errand_id?: string;
+          exact_location?: unknown;
+          private_note?: string | null;
+          purged_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'errand_private_errand_id_fkey';
+            columns: ['errand_id'];
+            isOneToOne: true;
+            referencedRelation: 'errands';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      errands: {
+        Row: {
+          approx_location: unknown;
+          cancel_reason: string | null;
+          category_code: string;
+          closed_at: string | null;
+          created_at: string;
+          description: string;
+          desired_at: string | null;
+          desired_time_type: string;
+          expires_at: string;
+          fee: number;
+          id: string;
+          landmark: string | null;
+          payment_method: string;
+          prohibited_ack_at: string;
+          region_code: string;
+          requester_id: string;
+          sigungu_code: string;
+          status: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          approx_location: unknown;
+          cancel_reason?: string | null;
+          category_code: string;
+          closed_at?: string | null;
+          created_at?: string;
+          description: string;
+          desired_at?: string | null;
+          desired_time_type: string;
+          expires_at: string;
+          fee: number;
+          id?: string;
+          landmark?: string | null;
+          payment_method?: string;
+          prohibited_ack_at: string;
+          region_code: string;
+          requester_id: string;
+          sigungu_code: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Update: {
+          approx_location?: unknown;
+          cancel_reason?: string | null;
+          category_code?: string;
+          closed_at?: string | null;
+          created_at?: string;
+          description?: string;
+          desired_at?: string | null;
+          desired_time_type?: string;
+          expires_at?: string;
+          fee?: number;
+          id?: string;
+          landmark?: string | null;
+          payment_method?: string;
+          prohibited_ack_at?: string;
+          region_code?: string;
+          requester_id?: string;
+          sigungu_code?: string;
+          status?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'errands_category_code_fkey';
+            columns: ['category_code'];
+            isOneToOne: false;
+            referencedRelation: 'errand_categories';
+            referencedColumns: ['code'];
+          },
+          {
+            foreignKeyName: 'errands_region_code_fkey';
+            columns: ['region_code'];
+            isOneToOne: false;
+            referencedRelation: 'regions';
+            referencedColumns: ['code'];
+          },
+          {
+            foreignKeyName: 'errands_requester_id_fkey';
+            columns: ['requester_id'];
+            isOneToOne: false;
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       notices: {
         Row: {
           badge: string | null;
@@ -315,6 +477,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      cancel_errand: { Args: { p_errand_id: string; p_reason?: string }; Returns: undefined };
       clear_my_location: { Args: Record<PropertyKey, never>; Returns: Json };
       compute_platform_fee: {
         Args: { p_amount: number; p_fee_rate: number; p_min_fee: number };
@@ -326,12 +489,68 @@ export type Database = {
           payout: number;
         }[];
       };
+      create_errand: {
+        Args: {
+          p_address_detail?: string;
+          p_category_code: string;
+          p_description: string;
+          p_desired_at?: string;
+          p_desired_time_type: string;
+          p_entrance_code?: string;
+          p_fee: number;
+          p_landmark?: string;
+          p_payment_method?: string;
+          p_private_note?: string;
+          p_prohibited_ack?: boolean;
+        };
+        Returns: string;
+      };
       deactivate_own_account: { Args: Record<PropertyKey, never>; Returns: undefined };
+      errand_approx_point: { Args: { p: unknown }; Returns: unknown };
+      errand_detail: { Args: { p_errand_id: string }; Returns: Json };
+      errand_field_key: { Args: Record<PropertyKey, never>; Returns: string };
+      errand_public_distance: { Args: { p_m: number }; Returns: number };
+      errand_public_json: {
+        Args: {
+          e: Omit<
+            Database['public']['Tables']['errands']['Row'],
+            Database['public']['Tables']['errands']['ComputedFields']
+          >;
+          p_distance: number;
+          p_viewer: string;
+        };
+        Returns: Json;
+      };
+      errand_purge_private: { Args: { p_errand_ids: string[] }; Returns: undefined };
+      errand_viewer_base: {
+        Args: { p_uid: string };
+        Returns: {
+          has_exact: boolean;
+          point: unknown;
+          radius_m: number;
+          region_code: string;
+          sigungu_code: string;
+        }[];
+      };
+      errands_nearby: { Args: { p_category_code?: string; p_limit?: number; p_radius_m?: number }; Returns: Json };
+      expire_open_errands: { Args: Record<PropertyKey, never>; Returns: number };
+      get_errand_private: { Args: { p_errand_id: string }; Returns: Json };
       get_my_location: { Args: Record<PropertyKey, never>; Returns: Json };
       get_public_settings: { Args: Record<PropertyKey, never>; Returns: Json };
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_phone_registered: { Args: { p_phone: string }; Returns: boolean };
       is_super_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
+      list_errand_categories: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          code: string;
+          default_fee: number;
+          description: string;
+          icon: string;
+          label: string;
+          short_label: string;
+        }[];
+      };
       log_admin_action: {
         Args: { p_action_type: string; p_detail?: Json; p_target_id?: string; p_target_type?: string };
         Returns: {
@@ -352,8 +571,10 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      my_errands: { Args: { p_limit?: number }; Returns: Json };
       normalize_phone: { Args: { p_raw: string }; Returns: string };
       platform_setting: { Args: { p_key: string }; Returns: Json };
+      purge_closed_errand_private: { Args: Record<PropertyKey, never>; Returns: number };
       quote_platform_fee: {
         Args: { p_amount: number };
         Returns: {
@@ -386,6 +607,7 @@ export type Database = {
           name: string;
         }[];
       };
+      region_neighbor_summary: { Args: { p_region_code: string }; Returns: Json };
       region_search: {
         Args: { p_limit?: number; p_query: string };
         Returns: {
