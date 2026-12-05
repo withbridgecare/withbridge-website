@@ -19,14 +19,14 @@
 
 ## 동네 심부름 개편 (브랜치 `feat/errand-pivot`)
 - 서비스가 시니어 돌봄 → **동네 심부름 C2C 중개**로 바뀌는 중입니다. 옛 돌봄 화면·`sql/`·`lib/catalog.json` 은 지웠고, 옛 주소는 `next.config.ts` 가 리다이렉트합니다.
-- DB 는 **`supabase/migrations/` 만** 정답입니다(수동 SQL 파일 금지). 로컬 실행·개발용 원격 프로젝트·테스트: [supabase/README.md](supabase/README.md).
+- DB 는 **`supabase/migrations/` 만** 정답입니다(수동 SQL 파일 금지). 로컬 실행·테스트: [supabase/README.md](supabase/README.md), 테스트 주소(Vercel Preview + 개발 DB): [docs/PREVIEW_ENV.md](docs/PREVIEW_ENV.md).
 - 운영자가 바꾸는 값(수수료율·최소 수수료·최소 심부름비·자동확정 시간·안전결제 스위치)은 `platform_settings` 테이블 + `/admin` 화면.
 - 안전결제는 기본 **꺼짐**. 돈은 PG 에스크로/지급대행으로만 움직이고(운영자 계좌 보관·수동 송금 금지), PG 호출은 `supabase/functions/_shared/payout.ts` 의 `PayoutProvider` 구현에만 둡니다.
 - 중개자 고지문·금지 품목 문구는 `lib/legal.ts` 한 곳에서.
 
 ## 명령어
 - `npm run dev` (http://localhost:5500) · `npm run lint` · `npm run typecheck` · `npm run build` / `npm start`
-- `npm run db:test` (pgTAP) · `npm run db:types` (`lib/types/database.ts` 재생성) — 둘 다 로컬 Supabase 가 떠 있어야 함
+- `npm run db:test` (pgTAP) · `npm run db:types` (`lib/types/database.ts` 재생성) — 둘 다 로컬 Supabase 가 떠 있어야 함 · `npm run db:push:dev` (연결된 개발 프로젝트에 반영, 운영 ref 거부)
 - **운영 Supabase 프로젝트(`layvjisfeivkzowopkco`)에는 이 브랜치의 마이그레이션을 적용하지 마세요.** 개발은 로컬 또는 별도 개발 프로젝트에서만.
   옛 `.env` 가 운영 DB 를 가리킨다면 `.env.local` 로 로컬/개발 주소를 덮어쓰세요.
 

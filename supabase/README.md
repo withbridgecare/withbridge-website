@@ -62,6 +62,8 @@ npx supabase stop
 
 ## ② 원격 개발 프로젝트 만들기
 
+> Vercel Preview 와 묶은 전체 절차·CLI 명령은 [docs/PREVIEW_ENV.md](../docs/PREVIEW_ENV.md). 원격 반영은 `db push` 대신 `npm run db:push:dev`(운영 ref 에 연결돼 있으면 거부)를 쓰세요.
+
 1. Supabase 대시보드에서 **새 프로젝트**를 만듭니다(예: `withbridge-errand-dev`, 리전 Seoul).
 2. 연결하고 마이그레이션을 올립니다. `link` 할 때 **project-ref 가 운영(`layvjisfeivkzowopkco`)이 아닌지** 반드시 확인하세요.
 
