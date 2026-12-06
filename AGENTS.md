@@ -19,6 +19,7 @@
 - 새 화면 UI 는 **shadcn/ui** (`components/ui/`, 프리셋 bIkeymG = base-vega·neutral·lucide, 포인트 색만 세이지). Tailwind 3 + preflight 꺼짐이라
   테마 변수·최소 초기화는 `.wb-ui` 로 감싼 영역에서만 적용됩니다(`app/styles/ui-theme.css`). 새 페이지에서 쓰려면 최상위에 `className="wb-ui"` 를 주고 그 CSS 를 import 하세요.
   `npx shadcn apply` 로 테마를 다시 덮으면 :root 변수·Tailwind 4 CSS 가 들어올 수 있으니 diff 를 꼭 확인하세요.
+- 메인(/)은 간단 헤더(`components/site/HomeHeader.tsx`: 로고·지역 선택·로그인/내 요청)를 쓰고, 다른 페이지는 `SiteHeader` 그대로입니다. 상단 띠배너는 없앴고(모바일 body padding-top 61px), 푸터는 밝은 회색 간단형입니다.
 
 ## 동네 심부름 개편 (브랜치 `feat/errand-pivot`)
 - 서비스가 시니어 돌봄 → **동네 심부름 C2C 중개**로 바뀌는 중입니다. 옛 돌봄 화면·`sql/`·`lib/catalog.json` 은 지웠고, 옛 주소는 `next.config.ts` 가 리다이렉트합니다.

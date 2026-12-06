@@ -19,8 +19,8 @@ html {
    고정합니다. 두 가지는 일부러 건드리지 않습니다 —
    1) body 의 overflow-x 는 위 html 규칙과 똑같이 hidden 을 걸지 않습니다(바로 위 주석 참고:
       html+body 둘 다 걸면 iOS Safari 에서 고정 헤더가 스크롤 중 화면을 가르는 버그가 있었습니다).
-   2) body 의 padding 은 0 으로 밀지 않습니다 — 768px 이하에서 고정(fixed) 띠배너+헤더가 본문을
-      가리지 않도록 아래 @media 블록이 body 에 padding-top: 99px 을 의도적으로 넣고 있어서,
+   2) body 의 padding 은 0 으로 밀지 않습니다 — 768px 이하에서 고정(fixed) 헤더가 본문을
+      가리지 않도록 아래 @media 블록이 body 에 padding-top: 61px 을 의도적으로 넣고 있어서,
       여기서 padding 을 건드리면 그 간격이 깨집니다(본문이 헤더 밑에 가려 보이게 됨). */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -208,17 +208,12 @@ body.wb-drawer-open {
      띠배너 높이 38px (고정값, js의 3.5초 롤링 translateY 간격과 동일)
      헤더 높이 61px = 세로 패딩 10px×2 + 내용 높이 40px(모바일 햄버거 버튼 기준) + 테두리 1px
      (.wb-header-row 의 padding 값과 함께 바뀌는 값이므로, 위 padding 을 바꾸면 이 값도 맞춰야 합니다)
-     body padding-top = 38 + 61 = 99px */
-  .wb-top-banner {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-    z-index: 51 !important;
-  }
+     body padding-top = 38 + 61 = 99px
+     ▶ 2026-12: 상단 띠배너를 없애 헤더만 남았습니다 → header top 0, body padding-top 61px.
+       메인(/)의 간단 헤더(components/site/HomeHeader.tsx)도 높이 61px(60 + 테두리 1)로 맞춥니다. */
   header {
     position: fixed !important;
-    top: 38px !important;
+    top: 0 !important;
     left: 0 !important;
     right: 0 !important;
     /* header 태그에는 inline style 로 이미 width: 100% 가 박혀 있어, 여기서 left/right 까지
@@ -230,7 +225,7 @@ body.wb-drawer-open {
     width: auto !important;
   }
   body {
-    padding-top: 99px !important;
+    padding-top: 61px !important;
   }
 }
 
@@ -255,26 +250,6 @@ body.wb-drawer-open {
     width: 100% !important;
     max-width: 100vw !important;
   }
-}
-
-/* ---------- 공용 푸터 모바일 압축 (js/site-footer.js 마크업은 그대로, 767px 이하에서만) ----------
-   푸터 마크업이 인라인 style 로 PC 기준 크기(패딩 64px, 라벨 열 140px)를 갖고 있어 휴대폰에서
-   한 화면을 넘게 차지하던 것을 줄입니다. 인라인 style 을 이기도록 !important 를 씁니다. */
-@media (max-width: 767.98px) {
-  /* 바깥 패딩은 인라인 style 의 !important 라 여기서 바꿀 수 없어 그대로 둡니다. */
-  footer > div { gap: 24px !important; }
-  footer strong { font-size: 17px !important; }
-  footer nav { font-size: 12.5px !important; }
-  footer nav + div a { padding: 6px 14px !important; font-size: 12.5px !important; }
-  footer .wb-footer-grid { grid-template-columns: 1fr !important; gap: 22px !important; }
-  footer .wb-footer-grid h3 { font-size: 14px !important; margin-bottom: 6px !important; }
-  footer .wb-footer-grid > div > div {
-    grid-template-columns: 112px minmax(0, 1fr) !important;
-    gap: 8px !important;
-    padding: 2px 0 !important;
-    font-size: 12.5px !important;
-  }
-  footer .wb-footer-grid > div > div * { font-size: 12.5px !important; }
 }
 
 /* ====================================================================

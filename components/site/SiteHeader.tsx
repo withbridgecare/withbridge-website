@@ -1,23 +1,17 @@
 'use client';
 
 /**
- * 사이트 공통 머리글: 상단 롤링 띠배너 + 헤더 + 모바일 드로어 메뉴.
+ * 사이트 공통 머리글: 헤더 + 모바일 드로어 메뉴. (상단 롤링 띠배너는 2026-12 에 없앴습니다)
+ * 메인(/)에서는 간단 헤더(HomeHeader)를 그립니다.
  * 예전에는 HTML 페이지마다 같은 마크업이 복사돼 있었고(js/mobile-nav.js, js/auth-header.js 가 동작 담당),
  * 이제 이 컴포넌트 하나만 고치면 Next.js 로 옮긴 모든 페이지에 반영됩니다.
- *
- * 띠배너 문구는 원칙 3(운영자가 바꾸는 내용은 DB로)에 따라 단계 7(동네 배너 관리)에서 DB 로 옮길 대상입니다.
  */
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from './AuthProvider';
 import { DesktopAuthMenu, DrawerAuthMenu } from './AuthMenu';
+import { HomeHeader } from './HomeHeader';
 import { ROUTES, SITE } from '@/lib/config';
-
-const BANNER_ITEMS: { text: string; href: string; external?: boolean }[] = [
-  { text: '우리 동네 이웃에게 작은 심부름을 부탁해 보세요', href: ROUTES.errandNew },
-  { text: '인천 지역부터 먼저 열어요 — 내 동네를 설정해 주세요', href: ROUTES.location },
-  { text: '궁금한 점은 문의하기로 편하게 물어보세요', href: SITE.kakaoChannelUrl, external: true },
-];
 
 const NAV_ITEMS = [
   { label: '홈', href: ROUTES.home },
@@ -26,34 +20,6 @@ const NAV_ITEMS = [
   { label: '공지사항', href: ROUTES.notice },
 ];
 
-
-function TopBanner() {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setIndex((i) => (i + 1) % BANNER_ITEMS.length), 3500);
-    return () => clearInterval(t);
-  }, []);
-  return (
-    <div
-      className="wb-top-banner"
-      style={{ backgroundColor: '#78866B', color: '#ffffff', fontSize: 12.5, fontWeight: 500, height: 38, overflow: 'hidden', position: 'relative', fontFamily: "'Noto Sans KR', sans-serif" }}
-    >
-      <div style={{ transition: 'transform 0.5s ease-in-out', width: '100%', transform: `translateY(-${index * 38}px)` }}>
-        {BANNER_ITEMS.map((item) => (
-          <div key={item.text} style={{ height: 38, display: 'flex', alignItems: 'center', justifyContent: 'center', textAlign: 'center' }}>
-            <a
-              href={item.href}
-              {...(item.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              style={{ color: '#ffffff', textDecoration: 'none', letterSpacing: '-0.2px' }}
-            >
-              {item.text}
-            </a>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
 
 /** 지금 페이지에 해당하는 메뉴에 표시. 메인(/)에서는 스크롤 위치에 따라 섹션 메뉴를 표시합니다. */
 function useActiveNav(): string | null {
@@ -138,10 +104,11 @@ export function SiteHeader() {
   const navLinkClass = (href: string) => (active === href ? 'wb-nav-active' : undefined);
   const ctaClass = (extra?: string) => [extra, ctaActive ? 'wb-nav-active-cta' : null].filter(Boolean).join(' ') || undefined;
 
+  // 메인(/)은 로고·내 동네·로그인만 있는 간단 헤더를 씁니다(당근·배민형 첫 화면).
+  if (pathname === ROUTES.home) return <HomeHeader />;
+
   return (
     <div className="site-chrome">
-      <TopBanner />
-
       <header style={{ width: '100%', backgroundColor: '#ffffff', borderBottom: '1px solid #e5e7eb', position: 'sticky', top: 0, zIndex: 50, fontFamily: "'Noto Sans KR', sans-serif" }}>
         <div className="wb-header-row" style={{ maxWidth: 1380, margin: '0 auto', padding: '6px 40px', display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', columnGap: 24 }}>
           {/* 모바일 전용 햄버거 버튼 */}

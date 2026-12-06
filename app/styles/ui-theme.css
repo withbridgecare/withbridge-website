@@ -34,7 +34,10 @@
   --border: 0.922 0 0;
   --input: 0.922 0 0;
   --ring: 0.601 0.043 130;
+}
 
+/* 기본 배경·글자 — :where() 로 우선순위 0 (bg-card 같은 유틸리티를 .wb-ui 요소 자신에 줘도 이기도록) */
+:where(.wb-ui) {
   background-color: oklch(var(--background));
   color: oklch(var(--foreground));
   font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
@@ -43,6 +46,7 @@
 }
 
 /* 최소 초기화 — :where() 로 감싸 우선순위 0 → Tailwind 유틸리티 클래스가 항상 이깁니다 */
+:where(.wb-ui),
 :where(.wb-ui) *,
 :where(.wb-ui) *::before,
 :where(.wb-ui) *::after {

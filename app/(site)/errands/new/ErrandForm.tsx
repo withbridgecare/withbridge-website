@@ -117,6 +117,9 @@ export function ErrandForm() {
           const item = group.items.find((i) => i.code === wantedItem) ?? (group.items.length === 1 ? group.items[0] : undefined);
           if (item) {
             setItemCode(item.code);
+            // 홈 검색창에서 맞는 항목이 없어 '기타(직접 입력)'로 온 경우: 입력한 말을 제목으로 채워 둠(수정 가능)
+            const wantedTitle = (q.get('title') ?? '').trim();
+            if (item.isCustom && wantedTitle) setCustomTitle(wantedTitle.slice(0, 40));
             setFee(Math.min(Math.max(item.defaultFee, settings.errandMinFee), settings.errandMaxFee));
             setStep(2);
           } else setStep(1);
