@@ -67,7 +67,7 @@ export function SiteFooter() {
           wordBreak: 'keep-all',
         }}
       >
-        <div style={{ maxWidth: 976, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div style={{ maxWidth: 1104, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
           <nav aria-label="약관 및 안내" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 14px', fontSize: 13 }}>
             <a href={ROUTES.terms} target="_blank" rel="noopener" style={LINK_STYLE}>
               이용약관

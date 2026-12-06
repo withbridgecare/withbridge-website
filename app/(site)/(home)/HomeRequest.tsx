@@ -1,18 +1,20 @@
 'use client';
 
 /**
- * 메인의 심부름 요청 영역 — 빠른 요청 입력창 · 5개 대분류 · 자주 찾는 심부름.
- * 종류·이름·기본 금액·실내/구매 여부는 DB(list_errand_catalog)에서 읽고(원칙 3),
+ * 메인의 심부름 요청 영역 — 지역 칩 · 빠른 요청 입력창 · 카테고리 타일 · 심부름 카드.
+ * 종류·이름·설명·실내/구매 여부는 DB(list_errand_catalog)에서 읽고(원칙 3),
  * 로컬 미리보기 모드에서는 lib/api/fixtures/errand-catalog.json 사본을 씁니다.
+ * 심부름비는 요청자가 요청서에서 직접 정하므로 메인에는 금액을 표시하지 않습니다.
  *
  * 연결: 세부 항목 → /errands/new?item=코드(3단계 핵심 조건부터), 대분류 → ?group=코드(2단계),
  *       기타 → ?item=custom. 입력창은 적은 말을 세부 항목과 맞춰 보고, 없으면 ?item=custom&title=적은 말.
  */
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { ChevronRight, House, Receipt, Search } from 'lucide-react';
+import { ChevronDown, ChevronRight, House, LayoutGrid, MapPin, Receipt, Search } from 'lucide-react';
 import { useAuth } from '@/components/site/AuthProvider';
+import { useMyRegionName } from '@/components/site/HomeHeader';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client';
-import { formatFee, listErrandCatalog, type ErrandCategory, type ErrandItem } from '@/lib/api/errands';
+import { listErrandCatalog, type ErrandCategory, type ErrandItem } from '@/lib/api/errands';
 import { ROUTES } from '@/lib/config';
 import { ErrandIcon } from '@/components/errands/ErrandIcon';
 import { Badge } from '@/components/ui/badge';
@@ -64,34 +66,30 @@ export function HomeCatalogProvider({ children }: { children: React.ReactNode })
 
 const useCatalog = () => useContext(CatalogContext);
 
-/** 실내 동석 / 물건값 별도 표시 */
-function ItemBadges({ item }: { item: ErrandItem }) {
-  if (item.indoorMode === 'none' && !item.involvesPurchase) return null;
+// ── 지역 칩 ────────────────────────────────────────────────────────────────
+export function RegionChip() {
+  const { user, goIfLoggedIn } = useAuth();
+  const regionName = useMyRegionName(user?.id ?? null);
   return (
-    <span className="flex flex-wrap gap-1">
-      {item.indoorMode === 'required' && (
-        <Badge variant="outline">
-          <House aria-hidden="true" />
-          의뢰인 동석
-        </Badge>
-      )}
-      {item.indoorMode === 'optional' && (
-        <Badge variant="outline">
-          <House aria-hidden="true" />
-          실내면 동석
-        </Badge>
-      )}
-      {item.involvesPurchase && (
-        <Badge variant="secondary">
-          <Receipt aria-hidden="true" />
-          물건값 별도
-        </Badge>
-      )}
-    </span>
+    <div className="inline-flex max-w-full items-center gap-2 self-start rounded-full bg-card px-3.5 py-2 text-[13px] shadow-sm">
+      <MapPin className="size-4 text-primary" aria-hidden="true" />
+      <a
+        href={ROUTES.location}
+        onClick={(e) => {
+          if (isSupabaseConfigured() && !user) goIfLoggedIn(e, ROUTES.location);
+        }}
+        className="flex shrink-0 items-center gap-0.5 font-bold"
+        data-region-chip
+      >
+        {regionName ?? '지역 선택'}
+        <ChevronDown className="size-3.5 text-primary" aria-hidden="true" />
+      </a>
+      <span className="truncate text-muted-foreground">· 전국 어디서나 요청할 수 있어요</span>
+    </div>
   );
 }
 
-// ── 1. 빠른 요청 입력창 + 많이 찾는 항목 ────────────────────────────────────
+// ── 빠른 요청 입력창 + 인기 검색 ───────────────────────────────────────────
 export function QuickRequest() {
   const catalog = useCatalog();
   const { goIfLoggedIn } = useAuth();
@@ -99,7 +97,10 @@ export function QuickRequest() {
 
   const custom = useMemo(() => catalog?.flatMap((g) => g.items).find((i) => i.isCustom) ?? null, [catalog]);
   const match = useMemo(() => (catalog ? matchItem(catalog, text) : null), [catalog, text]);
-  const popular = useMemo(() => (catalog ?? []).flatMap((g) => g.items.filter((i) => i.isFeatured)), [catalog]);
+  const popular = useMemo(() => {
+    const all = (catalog ?? []).flatMap((g) => g.items.filter((i) => !i.isCustom));
+    return [...all.filter((i) => i.isFeatured), ...all.filter((i) => !i.isFeatured)].slice(0, 5);
+  }, [catalog]);
 
   const go = (href: string) => {
     if (isSupabaseConfigured()) goIfLoggedIn(null, href);
@@ -120,8 +121,7 @@ export function QuickRequest() {
         <label htmlFor="home-q" className="sr-only">
           필요한 심부름
         </label>
-        <div className="flex h-[58px] items-center gap-2 rounded-xl border-2 border-foreground bg-card pl-4 pr-1.5 focus-within:border-primary">
-          <Search className="size-5 text-muted-foreground" aria-hidden="true" />
+        <div className="flex h-[64px] max-w-[540px] items-center gap-2 rounded-2xl border-2 border-foreground bg-card pl-5 pr-2 focus-within:border-primary">
           <input
             id="home-q"
             name="q"
@@ -129,11 +129,12 @@ export function QuickRequest() {
             onChange={(e) => setText(e.target.value)}
             maxLength={40}
             autoComplete="off"
-            placeholder="예) 분리수거, 장보기"
+            placeholder="어떤 도움이 필요하세요? 예) 분리수거"
             className="h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground"
           />
-          <button type="submit" className="h-11 shrink-0 rounded-lg bg-primary px-4 text-[15px] font-bold text-primary-foreground hover:bg-primary/90">
-            요청서 쓰기
+          <button type="submit" className="flex h-12 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-[15px] font-bold text-primary-foreground hover:bg-primary/90 sm:px-5">
+            <Search className="size-4 sm:hidden" aria-hidden="true" />
+            <span className="sr-only sm:not-sr-only">요청서 쓰기</span>
           </button>
         </div>
         {text.trim().length >= 2 && (
@@ -150,14 +151,14 @@ export function QuickRequest() {
       </form>
 
       {popular.length > 0 && (
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <span className="mr-1 text-[13px] font-semibold text-muted-foreground">많이 찾는</span>
+        <div className="mt-4 flex flex-wrap items-center gap-2">
+          <span className="mr-0.5 text-[13px] font-semibold">인기 검색</span>
           {popular.map((i) => (
             <RequestLink
               key={i.code}
               href={itemHref(i.code)}
               data-item={i.code}
-              className="rounded-full border bg-card px-3 py-1.5 text-[13px] font-medium hover:border-primary hover:text-primary"
+              className="rounded-full border bg-card px-3.5 py-1.5 text-[13px] font-medium hover:border-primary hover:text-primary"
             >
               {i.shortLabel || i.label}
             </RequestLink>
@@ -168,67 +169,83 @@ export function QuickRequest() {
   );
 }
 
-// ── 2. 5개 대분류 ─────────────────────────────────────────────────────────
-export function CategoryGrid() {
+// ── 카테고리 타일 (5개 대분류 + 전체보기) ─────────────────────────────────
+export function CategoryTiles() {
   const catalog = useCatalog();
-  if (catalog && catalog.length === 0) {
-    return (
-      <RequestLink href={ROUTES.errandNew} className="block rounded-xl border bg-card p-5 text-[15px] font-semibold">
-        요청서에서 종류 고르기 →
-      </RequestLink>
-    );
-  }
+  const tiles = catalog ?? Array.from({ length: 5 }, () => null);
   return (
-    <ul className="grid grid-cols-3 gap-2 sm:gap-2.5 lg:grid-cols-5">
-      {(catalog ?? Array.from({ length: 5 }, () => null)).map((g, idx) =>
+    <ul className="grid grid-cols-3 gap-x-2 gap-y-5 sm:grid-cols-6 sm:gap-x-4">
+      {tiles.map((g, idx) =>
         g ? (
           <li key={g.code}>
-            <RequestLink
-              href={g.items.length === 1 ? itemHref(g.items[0].code) : groupHref(g.code)}
-              data-group={g.code}
-              className="group flex h-full flex-col items-center gap-2 rounded-xl border bg-card px-2 py-3 text-center transition-colors hover:border-sage hover:bg-sage-soft/40 sm:items-stretch sm:gap-2.5 sm:p-4 sm:text-left"
-            >
-              <span className="flex items-center justify-center sm:justify-between">
-                <span className="flex size-11 sm:size-12 items-center justify-center rounded-xl bg-accent text-accent-foreground">
-                  <ErrandIcon name={g.icon} size={26} />
-                </span>
-                <ChevronRight className="hidden size-4 text-muted-foreground group-hover:text-primary sm:block" aria-hidden="true" />
+            <RequestLink href={g.items.length === 1 ? itemHref(g.items[0].code) : groupHref(g.code)} data-group={g.code} className="group flex flex-col items-center gap-2.5">
+              <span className="flex aspect-square w-full max-w-[88px] items-center justify-center rounded-[22px] bg-secondary text-accent-foreground transition-colors group-hover:bg-accent">
+                <ErrandIcon name={g.icon} size={34} />
               </span>
-              <span className="text-[13px] font-bold leading-tight sm:text-[16px]">{g.items.length === 1 ? '기타(직접 입력)' : g.label}</span>
-              <span className="hidden text-[13px] leading-snug text-muted-foreground sm:line-clamp-2">
-                {g.items.length === 1 ? '목록에 없는 일 직접 쓰기' : g.items.map((i) => i.shortLabel || i.label).join(' · ')}
-              </span>
+              <span className="text-center text-[13px] font-semibold leading-tight sm:text-[14px]">{g.items.length === 1 ? '기타(직접 입력)' : g.label}</span>
             </RequestLink>
           </li>
         ) : (
-          <li key={idx} aria-hidden="true" className="h-[96px] animate-pulse rounded-xl border bg-card sm:h-[148px]" />
+          <li key={idx} aria-hidden="true" className="flex flex-col items-center gap-2.5">
+            <span className="aspect-square w-full max-w-[88px] animate-pulse rounded-[22px] bg-secondary" />
+            <span className="h-3 w-14 rounded bg-secondary" />
+          </li>
         ),
       )}
+      <li>
+        <RequestLink href={ROUTES.errandNew} className="group flex flex-col items-center gap-2.5">
+          <span className="flex aspect-square w-full max-w-[88px] items-center justify-center rounded-[22px] bg-sage-soft text-primary ring-1 ring-sage/30 transition-colors group-hover:bg-accent">
+            <LayoutGrid className="size-8" aria-hidden="true" />
+          </span>
+          <span className="text-center text-[13px] font-semibold leading-tight sm:text-[14px]">전체보기</span>
+        </RequestLink>
+      </li>
     </ul>
   );
 }
 
-// ── 3. 자주 찾는 심부름 (2열 콤팩트 목록) ─────────────────────────────────
-export function PopularList({ limit = 8 }: { limit?: number }) {
+// ── 심부름 카드 (세부 항목) ────────────────────────────────────────────────
+export function ErrandItemCards({ limit = 8 }: { limit?: number }) {
   const catalog = useCatalog();
-  const items = useMemo(() => {
-    const all = (catalog ?? []).flatMap((g) => g.items.filter((i) => !i.isCustom).map((i) => ({ item: i, icon: g.icon })));
+  const cards = useMemo(() => {
+    const all = (catalog ?? []).flatMap((g) => g.items.filter((i) => !i.isCustom).map((item) => ({ item, group: g })));
     return [...all.filter((x) => x.item.isFeatured), ...all.filter((x) => !x.item.isFeatured)].slice(0, limit);
   }, [catalog, limit]);
-  if (!catalog || items.length === 0) return null;
+  if (!catalog || cards.length === 0) return null;
   return (
-    <ul className="grid gap-px overflow-hidden rounded-xl border bg-border md:grid-cols-2">
-      {items.map(({ item, icon }) => (
-        <li key={item.code} className="bg-card">
-          <RequestLink href={itemHref(item.code)} data-item={item.code} className="flex min-h-[64px] items-center gap-3 px-4 py-3 hover:bg-sage-soft/40">
-            <span className="flex size-9 items-center justify-center rounded-lg bg-secondary text-foreground">
-              <ErrandIcon name={icon} size={19} />
+    <ul className="-mx-4 flex snap-x scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden">
+      {cards.map(({ item, group }) => (
+        <li key={item.code} className="w-[260px] shrink-0 snap-start md:w-auto">
+          <RequestLink href={itemHref(item.code)} data-item={item.code} className="flex h-full flex-col rounded-2xl border bg-card p-5 transition-shadow hover:shadow-md">
+            <span className="flex flex-wrap gap-1.5">
+              <Badge variant="secondary">{group.shortLabel || group.label}</Badge>
+              {item.indoorMode === 'required' && (
+                <Badge variant="outline">
+                  <House aria-hidden="true" />
+                  의뢰인 동석
+                </Badge>
+              )}
+              {item.indoorMode === 'optional' && (
+                <Badge variant="outline">
+                  <House aria-hidden="true" />
+                  실내면 동석
+                </Badge>
+              )}
+              {item.involvesPurchase && (
+                <Badge variant="outline">
+                  <Receipt aria-hidden="true" />
+                  물건값 별도
+                </Badge>
+              )}
             </span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="truncate text-[15px] font-semibold">{item.label}</span>
-              <ItemBadges item={item} />
+            <span className="mt-3 text-[16px] font-bold leading-snug">{item.label}</span>
+            <span className="mb-4 mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{item.description}</span>
+            <span className="mt-auto flex items-center justify-between border-t pt-3.5 text-[14px]">
+              <span className="font-semibold">
+                심부름비 <span className="text-primary">직접 정해요</span>
+              </span>
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
             </span>
-            <span className="shrink-0 text-[14px] font-bold text-primary">{formatFee(item.defaultFee)}~</span>
           </RequestLink>
         </li>
       ))}
