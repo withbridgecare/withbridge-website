@@ -1,0 +1,75 @@
+/* =========================================================
+   shadcn/ui 테마 — 프리셋 bIkeymG (base-vega · neutral · lucide · radius 0.625rem)
+   포인트 색만 위드브릿지 세이지(#78866B 계열)로 바꿨습니다.
+
+   ⚠ 이 프로젝트는 Tailwind 3 이고 preflight(기본 초기화)를 꺼 두었습니다(예전 화면 보호).
+   그래서 shadcn 기본값처럼 :root 전체에 변수를 깔지 않고, .wb-ui 로 감싼 영역에서만 변수와 최소 초기화를 적용합니다.
+   (약관·개인정보·어드민 CSS 가 :root 에 --accent / --radius / --border / --card 를 따로 쓰고 있어 이름이 겹치기 때문)
+
+   값은 oklch 채널(L C H)만 적고, tailwind.config.ts 가 oklch(var(--x) / <alpha-value>) 로 감쌉니다 → bg-primary/10 같은 투명도 사용 가능.
+========================================================= */
+.wb-ui {
+  --radius: 0.625rem;
+
+  --background: 0.985 0.003 130;
+  --foreground: 0.145 0 0;
+  --card: 1 0 0;
+  --card-foreground: 0.145 0 0;
+  --popover: 1 0 0;
+  --popover-foreground: 0.145 0 0;
+
+  /* 포인트: 버튼·링크는 흰 글자 대비 4.5:1 을 넘는 #66745A, 브랜드 표시·포커스 링은 #78866B */
+  --primary: 0.54 0.043 130.8;
+  --primary-foreground: 0.985 0 0;
+  --brand: 0.601 0.043 130;
+  --brand-soft: 0.968 0.01 140.5;
+
+  --secondary: 0.97 0 0;
+  --secondary-foreground: 0.205 0 0;
+  --muted: 0.97 0 0;
+  --muted-foreground: 0.48 0 0;
+  --accent: 0.968 0.01 140.5;
+  --accent-foreground: 0.394 0.032 146.6;
+  --destructive: 0.577 0.245 27.325;
+  --border: 0.922 0 0;
+  --input: 0.922 0 0;
+  --ring: 0.601 0.043 130;
+
+  background-color: oklch(var(--background));
+  color: oklch(var(--foreground));
+  font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  word-break: keep-all;
+}
+
+/* 최소 초기화 — :where() 로 감싸 우선순위 0 → Tailwind 유틸리티 클래스가 항상 이깁니다 */
+:where(.wb-ui) *,
+:where(.wb-ui) *::before,
+:where(.wb-ui) *::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+  border-color: oklch(var(--border));
+}
+:where(.wb-ui) :is(h1, h2, h3, h4, p, ul, ol, figure) {
+  margin: 0;
+}
+:where(.wb-ui) :is(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+:where(.wb-ui) a {
+  color: inherit;
+  text-decoration: inherit;
+}
+:where(.wb-ui) button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+:where(.wb-ui) svg {
+  display: block;
+  flex-shrink: 0;
+}

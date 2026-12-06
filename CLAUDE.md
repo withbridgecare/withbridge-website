@@ -16,6 +16,9 @@
 - `*Script.ts`, `applyForm.ts`, `app/(admin)/**/*.ts` 는 예전 HTML 스크립트를 로직 그대로 옮긴 파일(`// @ts-nocheck`).
   고칠 때는 동작이 바뀌지 않게 주의하고, 가능하면 상태 기반 React 컴포넌트로 조금씩 옮기세요.
 - 페이지 이동은 일부러 전체 새로 고침(`<a>`)을 씁니다 — 옮긴 스크립트가 페이지가 열릴 때 한 번만 동작을 붙이기 때문.
+- 새 화면 UI 는 **shadcn/ui** (`components/ui/`, 프리셋 bIkeymG = base-vega·neutral·lucide, 포인트 색만 세이지). Tailwind 3 + preflight 꺼짐이라
+  테마 변수·최소 초기화는 `.wb-ui` 로 감싼 영역에서만 적용됩니다(`app/styles/ui-theme.css`). 새 페이지에서 쓰려면 최상위에 `className="wb-ui"` 를 주고 그 CSS 를 import 하세요.
+  `npx shadcn apply` 로 테마를 다시 덮으면 :root 변수·Tailwind 4 CSS 가 들어올 수 있으니 diff 를 꼭 확인하세요.
 
 ## 동네 심부름 개편 (브랜치 `feat/errand-pivot`)
 - 서비스가 시니어 돌봄 → **동네 심부름 C2C 중개**로 바뀌는 중입니다. 옛 돌봄 화면·`sql/`·`lib/catalog.json` 은 지웠고, 옛 주소는 `next.config.ts` 가 리다이렉트합니다.
