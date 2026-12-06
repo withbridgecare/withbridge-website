@@ -121,7 +121,7 @@ export function QuickRequest() {
         <label htmlFor="home-q" className="sr-only">
           필요한 심부름
         </label>
-        <div className="flex h-[64px] max-w-[540px] items-center gap-2 rounded-2xl border-2 border-foreground bg-card pl-5 pr-2 focus-within:border-primary">
+        <div className="flex h-[68px] max-w-[580px] items-center gap-2 rounded-2xl border-[2.5px] border-foreground bg-card pl-5 pr-2 shadow-[0_6px_20px_rgba(31,36,33,0.08)] focus-within:border-primary">
           <input
             id="home-q"
             name="q"
@@ -129,11 +129,11 @@ export function QuickRequest() {
             onChange={(e) => setText(e.target.value)}
             maxLength={40}
             autoComplete="off"
-            placeholder="어떤 도움이 필요하세요? 예) 분리수거"
-            className="h-full min-w-0 flex-1 border-0 bg-transparent text-[16px] outline-none placeholder:text-muted-foreground"
+            placeholder="예) 편의점 생수 픽업"
+            className="h-full min-w-0 flex-1 border-0 bg-transparent text-[17px] font-medium outline-none placeholder:font-normal placeholder:text-muted-foreground"
           />
-          <button type="submit" className="flex h-12 shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-[15px] font-bold text-primary-foreground hover:bg-primary/90 sm:px-5">
-            <Search className="size-4 sm:hidden" aria-hidden="true" />
+          <button type="submit" className="flex h-[52px] shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 text-[16px] font-extrabold text-primary-foreground hover:bg-primary/90 sm:px-6">
+            <Search className="size-5 sm:hidden" aria-hidden="true" />
             <span className="sr-only sm:not-sr-only">요청서 쓰기</span>
           </button>
         </div>
@@ -152,13 +152,13 @@ export function QuickRequest() {
 
       {popular.length > 0 && (
         <div className="mt-4 flex flex-wrap items-center gap-2">
-          <span className="mr-0.5 text-[13px] font-semibold">인기 검색</span>
+          <span className="mr-0.5 text-[13px] font-bold">인기 검색</span>
           {popular.map((i) => (
             <RequestLink
               key={i.code}
               href={itemHref(i.code)}
               data-item={i.code}
-              className="rounded-full border bg-card px-3.5 py-1.5 text-[13px] font-medium hover:border-primary hover:text-primary"
+              className="rounded-full border border-foreground/15 bg-card px-3.5 py-1.5 text-[13px] font-semibold hover:border-primary hover:text-primary"
             >
               {i.shortLabel || i.label}
             </RequestLink>
@@ -179,10 +179,10 @@ export function CategoryTiles() {
         g ? (
           <li key={g.code}>
             <RequestLink href={g.items.length === 1 ? itemHref(g.items[0].code) : groupHref(g.code)} data-group={g.code} className="group flex flex-col items-center gap-2.5">
-              <span className="flex aspect-square w-full max-w-[88px] items-center justify-center rounded-[22px] bg-secondary text-accent-foreground transition-colors group-hover:bg-accent">
+              <span className="flex aspect-square w-full max-w-[88px] items-center justify-center rounded-[22px] bg-accent text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                 <ErrandIcon name={g.icon} size={34} />
               </span>
-              <span className="text-center text-[13px] font-semibold leading-tight sm:text-[14px]">{g.items.length === 1 ? '기타(직접 입력)' : g.label}</span>
+              <span className="text-center text-[13px] font-bold leading-tight sm:text-[15px]">{g.items.length === 1 ? '기타(직접 입력)' : g.label}</span>
             </RequestLink>
           </li>
         ) : (
@@ -194,10 +194,10 @@ export function CategoryTiles() {
       )}
       <li>
         <RequestLink href={ROUTES.errandNew} className="group flex flex-col items-center gap-2.5">
-          <span className="flex aspect-square w-full max-w-[88px] items-center justify-center rounded-[22px] bg-sage-soft text-primary ring-1 ring-sage/30 transition-colors group-hover:bg-accent">
+          <span className="flex aspect-square w-full max-w-[88px] items-center justify-center rounded-[22px] bg-foreground text-card transition-colors group-hover:bg-primary">
             <LayoutGrid className="size-8" aria-hidden="true" />
           </span>
-          <span className="text-center text-[13px] font-semibold leading-tight sm:text-[14px]">전체보기</span>
+          <span className="text-center text-[13px] font-bold leading-tight sm:text-[15px]">전체보기</span>
         </RequestLink>
       </li>
     </ul>
@@ -238,11 +238,11 @@ export function ErrandItemCards({ limit = 8 }: { limit?: number }) {
                 </Badge>
               )}
             </span>
-            <span className="mt-3 text-[16px] font-bold leading-snug">{item.label}</span>
+            <span className="mt-3 text-[17px] font-bold leading-snug">{item.label}</span>
             <span className="mb-4 mt-2 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">{item.description}</span>
             <span className="mt-auto flex items-center justify-between border-t pt-3.5 text-[14px]">
               <span className="font-semibold">
-                심부름비 <span className="text-primary">직접 정해요</span>
+                심부름비 <span className="text-primary">직접 정하기</span>
               </span>
               <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
             </span>
