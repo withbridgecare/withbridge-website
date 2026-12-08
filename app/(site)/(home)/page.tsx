@@ -7,6 +7,7 @@ import { ROUTES, SITE } from '@/lib/config';
 import { ErrandIcon } from '@/components/errands/ErrandIcon';
 import { cn } from '@/lib/utils';
 import { CategoryTiles, ErrandItemCards, HomeCatalogProvider, QuickRequest, RegionChip } from './HomeRequest';
+import { HomeBanner } from './HomeBanner';
 import { RequestLink } from './RequestLink';
 
 export const metadata: Metadata = {
@@ -45,7 +46,7 @@ function SectionHead({ id, title, desc, more }: { id: string; title: string; des
   return (
     <div className="mb-7 flex items-end justify-between gap-4">
       <div>
-        <h2 id={id} className="text-[24px] font-extrabold tracking-[-0.02em] md:text-[32px]">
+        <h2 id={id} className="scroll-mt-24 text-[24px] font-extrabold tracking-[-0.02em] md:text-[32px]">
           {title}
         </h2>
         <p className="mt-1.5 text-[15px] text-muted-foreground md:text-[16px]">{desc}</p>
@@ -68,6 +69,11 @@ function SectionHead({ id, title, desc, more }: { id: string; title: string; des
 export default function HomePage() {
   return (
     <main className="wb-ui bg-card" data-home>
+      {/* 0. 상단 슬라이드 배너 (배경 이미지 + Pretendard 텍스트 레이어) */}
+      <div className={cn(WRAP, 'pt-4 md:pt-6')}>
+        <HomeBanner />
+      </div>
+
       <HomeCatalogProvider>
         {/* 1. 히어로 — 지역 · 헤드라인 · 빠른 요청 + 요청 예시 카드 */}
         <section className="border-b bg-background">
